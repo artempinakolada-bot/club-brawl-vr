@@ -101,7 +101,7 @@ export class ClubAudio {
       if (step === 0 || step === 6 || step === 10) {
         this.triggerBass(now, 46.25, 0.35, 'sine');
       }
-      const cowbellPattern =;
+      const cowbellPattern = new Array(0, 3, 6, 8, 10, 14);
       const cowbellNotes = [587.33, 587.33, 698.46, 587.33, 523.25, 466.16];
       const idx = cowbellPattern.indexOf(step);
       if (idx !== -1) {
