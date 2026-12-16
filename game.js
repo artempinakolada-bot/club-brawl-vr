@@ -28,7 +28,7 @@ class ClubBrawlGame {
 
     this.clock = new THREE.Clock();
     this.renderer.setAnimationLoop(() => this.animate());
-    window.logDebug('Клуб загружен! Нажми ENTER VR.');
+    
   }
 
   initScene() {
