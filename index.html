@@ -132,7 +132,8 @@
       .then((THREE) => {
         window.THREE = THREE;
         window.logDebug('3. Three.js загружен! Запуск клуба...');
-        return import('./game.js?v=11');
+        const scriptPath = ['.', 'game.js?v=17'].join('/');
+        return import(scriptPath);
       })
       .catch((err) => {
         window.logDebug('НЕ УДАЛОСЬ СКАЧАТЬ THREE.JS: ' + err.message);
