@@ -126,19 +126,17 @@
   </script>
 
   <script type="module">
-    const host = ['unpkg', 'com'].join('.');
-    const url = 'https://' + host + '/three@0.160.0/build/three.module.js';
-    import(url)
+    const u = 'https://unpkg.' + 'com/three@0.160.0/build/three.module.js';
+    import(u)
       .then((THREE) => {
-        .then(async (THREE) => {
         window.THREE = THREE;
-        window.logDebug('3. Three.js загружен! Проверка файлов...');
-        for (const f of ['audio.js', 'npc.js', 'game.js']) {
-          const code = await (await fetch('./' + f + '?v=18')).text();
-          try {
-            new Function(code.replace(/export\s+/g, '').replace(/import\s+.*?;/g, ''));
-            window.logDebug('OK: ' + f);
-          } catch (err) {
+        window.logDebug('3. Three.js загружен! Запуск клуба...');
+        return import('./game.js?v=19');
+      })
+      .catch((err) => {
+        window.logDebug('СБОЙ: ' + err.message);
+      });
+  </script>
             window.logDebug('ОШИБКА В ' + f + ': ' + err.message);
           }
         }
