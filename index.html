@@ -57,7 +57,7 @@
       background: #000;
       padding: 8px;
       border-radius: 8px;
-      max-height: 140px;
+      max-height: 150px;
       overflow-y: auto;
       font-family: monospace;
       white-space: pre-wrap;
@@ -119,30 +119,26 @@
     window.addEventListener('error', (e) => {
       window.logDebug('ОШИБКА: ' + e.message + ' [' + (e.filename || '').split('/').pop() + ':' + e.lineno + ']');
     });
-    window.addEventListener('unhandledrejection', (e) => {
-      window.logDebug('СБОЙ: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
-    });
-    window.logDebug('2. Загрузка 3D-движка...');
   </script>
 
   <script type="module">
     const u = 'https://unpkg.' + 'com/three@0.160.0/build/three.module.js';
     import(u)
-      .then((THREE) => {
+      .then(async (THREE) => {
         window.THREE = THREE;
-        window.logDebug('3. Three.js загружен! Запуск клуба...');
-        return import('./game.js?v=19');
+        window.logDebug('2. Three.js OK. Загружаем game.js...');
+        const res = await fetch('./game.js?v=20');
+        const txt = await res.text();
+        const lines = txt.split('\n');
+        lines.forEach((line, idx) => {
+          if (line.includes('=.') || line.includes('= .') || line.includes('= ;') || line.includes('=;')) {
+            window.logDebug('Подозрительная строка ' + (idx + 1) + ': ' + line.trim());
+          }
+        });
+        return import('./game.js?v=20');
       })
       .catch((err) => {
         window.logDebug('СБОЙ: ' + err.message);
-      });
-  </script>
-            window.logDebug('ОШИБКА В ' + f + ': ' + err.message);
-          }
-        }
-        return import('./game.js?v=18');
-      })
-        window.logDebug('НЕ УДАЛОСЬ СКАЧАТЬ THREE.JS: ' + err.message);
       });
   </script>
 </body>
