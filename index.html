@@ -130,12 +130,20 @@
     const url = 'https://' + host + '/three@0.160.0/build/three.module.js';
     import(url)
       .then((THREE) => {
+        .then(async (THREE) => {
         window.THREE = THREE;
-        window.logDebug('3. Three.js загружен! Запуск клуба...');
-        const scriptPath = ['.', 'game.js?v=17'].join('/');
-        return import(scriptPath);
+        window.logDebug('3. Three.js загружен! Проверка файлов...');
+        for (const f of ['audio.js', 'npc.js', 'game.js']) {
+          const code = await (await fetch('./' + f + '?v=18')).text();
+          try {
+            new Function(code.replace(/export\s+/g, '').replace(/import\s+.*?;/g, ''));
+            window.logDebug('OK: ' + f);
+          } catch (err) {
+            window.logDebug('ОШИБКА В ' + f + ': ' + err.message);
+          }
+        }
+        return import('./game.js?v=18');
       })
-      .catch((err) => {
         window.logDebug('НЕ УДАЛОСЬ СКАЧАТЬ THREE.JS: ' + err.message);
       });
   </script>
