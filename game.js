@@ -1,5 +1,5 @@
 // game.js — Главный игровой цикл, ночной клуб, встроенная физика, VR-руки и опьянение
-import * as THREE from 'three';
+const THREE = window.THREE;
 import { ClubAudio } from './audio.js';
 import { ClubNPC } from './npc.js';
 
