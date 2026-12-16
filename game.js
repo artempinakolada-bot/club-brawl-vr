@@ -454,10 +454,14 @@ class ClubBrawlGame {
       const gp = h.gamepad;
       if (!gp || !gp.axes) continue;
       if (h.index === 0 && gp.axes.length >= 4) {
-        moveX = gp.axes;
-        moveZ = gp.axes;
+        moveX = gp.axes[2];
+        moveZ = gp.axes[3];
       } else if (h.index === 1 && gp.axes.length >= 4) {
-        turnX = gp.axes;
+        turnX = gp.axes[2];
+      }
+      // Кнопки A/X (индексы 4 или 5) — позвать ближайшего человека в банду
+      if ((gp.buttons[4] && gp.buttons[4].pressed) || (gp.buttons[5] && gp.buttons[5].pressed)) {
+        recruitPressed = true;
       }
       // Кнопки A/X (индексы 4 или 5) — позвать ближайшего человека в банду
       if ((gp.buttons && gp.buttons.pressed) || (gp.buttons && gp.buttons.pressed)) {
