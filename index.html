@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
   <title>Club Brawl VR — Клубная потасовка</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
     body {
-      background: radial-gradient(circle at top, #1b0b2e 0%, #07040d 100%);
+      background: #090514;
       color: #fff;
       overflow: hidden;
       height: 100vh;
@@ -20,64 +20,25 @@
       z-index: 10;
       width: 92%;
       max-width: 440px;
-      background: rgba(18, 12, 32, 0.92);
-      border: 1px solid #ff2a85;
+      background: rgba(18, 12, 32, 0.95);
+      border: 2px solid #ff2a85;
       border-radius: 16px;
-      padding: 22px;
-      box-shadow: 0 0 35px rgba(255, 42, 133, 0.35);
-      backdrop-filter: blur(8px);
+      padding: 20px;
     }
-    h1 {
-      font-size: 24px;
-      text-align: center;
-      margin-bottom: 6px;
-      background: linear-gradient(90deg, #ff2a85, #00f0ff);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-    .subtitle {
-      text-align: center;
-      font-size: 13px;
-      color: #b5a8d5;
-      margin-bottom: 18px;
-    }
+    h1 { font-size: 22px; text-align: center; margin-bottom: 6px; color: #ff2a85; }
+    .subtitle { text-align: center; font-size: 13px; color: #b5a8d5; margin-bottom: 14px; }
     .settings-box {
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(255, 255, 255, 0.06);
       border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .setting-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 14px;
-    }
-    .setting-row label { color: #e2daf5; }
-    select, input[type="range"] {
-      background: #23173d;
-      color: #fff;
-      border: 1px solid #593b9c;
-      border-radius: 6px;
-      padding: 5px 8px;
-      font-size: 13px;
-    }
-    input[type="checkbox"] {
-      width: 20px;
-      height: 20px;
-      accent-color: #ff2a85;
-      cursor: pointer;
-    }
-    #vr-btn-container {
+      padding: 12px;
+      margin-bottom: 14px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
+    .setting-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+    select, input[type="range"] { background: #23173d; color: #fff; border: 1px solid #593b9c; border-radius: 6px; padding: 4px 8px; }
+    input[type="checkbox"] { width: 20px; height: 20px; accent-color: #ff2a85; }
     #enter-vr-btn {
       width: 100%;
       padding: 15px;
@@ -85,48 +46,30 @@
       font-weight: bold;
       border: none;
       border-radius: 12px;
-      background: linear-gradient(90deg, #ff2a85, #ff6b2b);
+      background: #ff2a85;
       color: #fff;
       cursor: pointer;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      box-shadow: 0 4px 20px rgba(255, 42, 133, 0.5);
-      transition: transform 0.15s;
     }
-    #enter-vr-btn:active { transform: scale(0.97); }
-    #enter-vr-btn:disabled {
-      background: #443b54;
-      box-shadow: none;
-      cursor: not-allowed;
-    }
+    #enter-vr-btn:disabled { background: #443b54; }
     #debug-log {
-      margin-top: 12px;
+      margin-top: 10px;
       font-size: 11px;
-      color: #ff85a2;
-      background: rgba(0, 0, 0, 0.55);
+      color: #00f0ff;
+      background: #000;
       padding: 8px;
       border-radius: 8px;
-      max-height: 95px;
+      max-height: 120px;
       overflow-y: auto;
       font-family: monospace;
       white-space: pre-wrap;
     }
-    canvas {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 1;
-    }
+    canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
   </style>
 
-  <!-- Import Map для Meta Quest Browser -->
   <script type="importmap">
     {
       "imports": {
         "three": "https://jsdelivr.net",
-        "three/addons/": "https://jsdelivr.net",
         "cannon-es": "https://jsdelivr.net"
       }
     }
@@ -134,7 +77,7 @@
 </head>
 <body>
   <div id="ui-overlay">
-    <h1>Club Brawl VR</h1>
+    <h1>CLUB BRAWL VR</h1>
     <div class="subtitle">Ночной клуб • Физика • ИИ • Травмы</div>
 
     <div class="settings-box">
@@ -145,9 +88,9 @@
       <div class="setting-row">
         <label for="opt-track">Трек диджея</label>
         <select id="opt-track">
-          <option value="0">1. Deep House (Клубный чилл)</option>
-          <option value="1">2. Dark Techno (Жёсткий рейв)</option>
-          <option value="2">3. Drift Phonk (Уличный драйв)</option>
+          <option value="0">1. Deep House</option>
+          <option value="1">2. Dark Techno</option>
+          <option value="2">3. Drift Phonk</option>
         </select>
       </div>
       <div class="setting-row">
@@ -166,16 +109,13 @@
         <label for="opt-ai-chaos">Непредсказуемость ИИ</label>
         <select id="opt-ai-chaos">
           <option value="normal">Реалистичная</option>
-          <option value="high" selected>Высокая (хаос в клубе)</option>
+          <option value="high" selected>Высокая</option>
         </select>
       </div>
     </div>
 
-    <div id="vr-btn-container">
-      <button id="enter-vr-btn">Проверка VR...</button>
-    </div>
-
-    <div id="debug-log">Система готова. Наденьте шлем и нажмите ENTER VR.</div>
+    <button id="enter-vr-btn">ПРОВЕРКА...</button>
+    <div id="debug-log">Старт диагностики...</div>
   </div>
 
   <script>
@@ -185,13 +125,37 @@
         el.textContent += '\n> ' + msg;
         el.scrollTop = el.scrollHeight;
       }
-      console.log('[VR-LOG]', msg);
     };
     window.addEventListener('error', (e) => {
-      window.logDebug('ОШИБКА: ' + e.message + ' (' + e.filename + ':' + e.lineno + ')');
+      window.logDebug('JS ОШИБКА: ' + e.message + ' (' + (e.filename || '') + ':' + e.lineno + ')');
     });
+    window.addEventListener('unhandledrejection', (e) => {
+      window.logDebug('СБОЙ МОДУЛЯ: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
+    });
+
+    (function checkVR() {
+      const btn = document.getElementById('enter-vr-btn');
+      window.logDebug('Protocol: ' + location.protocol);
+      if (!navigator.xr) {
+        btn.textContent = 'НЕТ WEBXR (ОТКРОЙ В META QUEST BROWSER)';
+        window.logDebug('navigator.xr отсутствует.');
+        return;
+      }
+      navigator.xr.isSessionSupported('immersive-vr').then((ok) => {
+        if (ok) {
+          btn.textContent = 'ENTER VR (ВОЙТИ В КЛУБ)';
+          window.logDebug('Шлем Quest найден! Ждём загрузку игры...');
+        } else {
+          btn.textContent = 'VR НЕ ОБНАРУЖЕН';
+          window.logDebug('immersive-vr = false');
+        }
+      }).catch((err) => {
+        btn.textContent = 'ОШИБКА ПРОВЕРКИ VR';
+        window.logDebug('XR err: ' + err.message);
+      });
+    })();
   </script>
 
-  <script type="module" src="./game.js"></script>
+  <script type="module" src="./game.js?v=4"></script>
 </body>
 </html>
