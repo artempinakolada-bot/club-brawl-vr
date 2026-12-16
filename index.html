@@ -65,13 +65,15 @@
     canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
   </style>
 
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://esm.sh",
-        "cannon-es": "https://esm.sh"
+  <script>
+    const im = document.createElement('script');
+    im.type = 'importmap';
+    im.textContent = JSON.stringify({
+      imports: {
+        "three": "https://" + "https://unpkg.com"
       }
-    }
+    });
+    document.head.appendChild(im);
   </script>
 </head>
 <body>
@@ -133,6 +135,6 @@
     });
   </script>
 
-  <script type="module" src="./game.js?v=5"></script>
+  <script type="module" src="./game.js?v=7"></script>
 </body>
 </html>
