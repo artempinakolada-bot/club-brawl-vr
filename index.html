@@ -57,24 +57,13 @@
       background: #000;
       padding: 8px;
       border-radius: 8px;
-      max-height: 120px;
+      max-height: 140px;
       overflow-y: auto;
       font-family: monospace;
       white-space: pre-wrap;
     }
     canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
   </style>
-
-  <script>
-    const im = document.createElement('script');
-    im.type = 'importmap';
-    im.textContent = JSON.stringify({
-      imports: {
-"three": ["https:/", "https://cloudflare.com", "ajax", "libs", "three.js", "0.160.0", "three.module.min.js"].join("/")
-      }
-    });
-    document.head.appendChild(im);
-  </script>
 </head>
 <body>
   <div id="ui-overlay">
@@ -116,7 +105,7 @@
     </div>
 
     <button id="enter-vr-btn">ENTER VR (ВОЙТИ В КЛУБ)</button>
-    <div id="debug-log">Готово к запуску...</div>
+    <div id="debug-log">1. Страница открыта...</div>
   </div>
 
   <script>
@@ -128,13 +117,26 @@
       }
     };
     window.addEventListener('error', (e) => {
-      window.logDebug('ОШИБКА: ' + e.message + ' (' + (e.filename || '') + ':' + e.lineno + ')');
+      window.logDebug('ОШИБКА: ' + e.message + ' [' + (e.filename || '').split('/').pop() + ':' + e.lineno + ']');
     });
     window.addEventListener('unhandledrejection', (e) => {
       window.logDebug('СБОЙ: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
     });
+    window.logDebug('2. Загрузка 3D-движка...');
   </script>
 
-  <script type="module" src="./game.js?v=7"></script>
+  <script type="module">
+    const host = ['unpkg', 'com'].join('.');
+    const url = 'https://' + host + '/three@0.160.0/build/three.module.js';
+    import(url)
+      .then((THREE) => {
+        window.THREE = THREE;
+        window.logDebug('3. Three.js загружен! Запуск клуба...');
+        return import('./game.js?v=11');
+      })
+      .catch((err) => {
+        window.logDebug('НЕ УДАЛОСЬ СКАЧАТЬ THREE.JS: ' + err.message);
+      });
+  </script>
 </body>
 </html>
