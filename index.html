@@ -121,28 +121,20 @@
     });
   </script>
 
-  <script type="module">
+<script type="module">
     const u = 'https://unpkg.' + 'com/three@0.160.0/build/three.module.js';
     import(u)
       .then(async (THREE) => {
         window.THREE = THREE;
-        window.logDebug('2. Three.js OK. Проверяем код...');
-        const files = ['audio.js', 'npc.js', 'game.js'];
-        for (let i = 0; i < files.length; i++) {
-          const fname = files[i];
-          const res = await fetch('./' + fname + '?v=21');
-          const txt = await res.text();
-          const lines = txt.split('\n');
-          for (let l = 0; l < lines.length; l++) {
-            const s = lines[l].trim();
-            if (s.startsWith('.') || s.includes('..') || s.endsWith('.')) {
-              window.logDebug(fname + ' стр.' + (l + 1) + ': ' + s);
-            }
-          }
-        }
-        return import('./game.js?v=21');
+        window.logDebug('2. Three.js OK');
+        await import('./audio.js?v=22');
+        window.logDebug('3. audio.js OK');
+        await import('./npc.js?v=22');
+        window.logDebug('4. npc.js OK');
+        await import('./game.js?v=22');
+        window.logDebug('5. game.js OK');
       })
       .catch((err) => {
         window.logDebug('СБОЙ: ' + err.message);
       });
-  </script>
+</script>
