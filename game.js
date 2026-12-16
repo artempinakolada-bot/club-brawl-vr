@@ -12,7 +12,7 @@ class ClubBrawlGame {
     this.npcs = [];
     this.props = [];
     this.shards = [];
-    this.surfaces = []; // Поверхности (барная стойка, столы), на которых стоят бутылки
+  this.surfaces = new Array(); // Поверхности (барная стойка, столы), на которых стоят бутылки
     this.drunkFactor = 0;
     this.playerHp = 100;
     this.damageFlash = 0;
@@ -399,6 +399,7 @@ class ClubBrawlGame {
       }
       if ((gp.buttons[4] && gp.buttons[4].pressed) || (gp.buttons[5] && gp.buttons[5].pressed)) {
         recruitPressed = true;
+      }
       }
     }
 
