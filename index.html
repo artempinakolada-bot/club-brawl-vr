@@ -126,16 +126,13 @@
     import(u)
       .then(async (THREE) => {
         window.THREE = THREE;
-        window.logDebug('2. Three.js OK. Проверяем строку...');
-        const code = await (await fetch('./game.js?v=35')).text();
-        const lines = code.split('\n');
-        for (let i = 0; i < lines.length; i++) {
-          const l = lines[i];
-          if (/[^0-9a-zA-Z_\]\)\}\s'"]\./.test(l) || /\.[^0-9a-zA-Z_\.]/.test(l)) {
-            window.logDebug('Стр.' + (i + 1) + ': ' + l.trim());
-          }
-        }
-        return import('./game.js?v=35');
+        window.logDebug('2. Three.js OK');
+        await import('./audio.js?v=37');
+        window.logDebug('3. audio.js OK');
+        await import('./npc.js?v=37');
+        window.logDebug('4. npc.js OK');
+        await import('./game.js?v=37');
+        window.logDebug('5. ВСЁ ГОТОВО! ЖМИ ENTER VR!');
       })
       .catch((err) => window.logDebug('СБОЙ: ' + err.message));
 </script>
