@@ -1,5 +1,5 @@
 // npc.js — Детализированные 3D-персонажи, травмы лица в реальном времени и непредсказуемый ИИ
-import * as THREE from 'three';
+const THREE = window.THREE;
 
 const NAMES = ['Артур', 'Димон', 'Макс', 'Серый', 'Колян', 'Влад', 'Руслан', 'Жека'];
 const ARCHETYPES = [
