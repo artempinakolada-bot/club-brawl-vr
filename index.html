@@ -121,10 +121,18 @@
     });
   </script>
 
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com"
+      }
+    }
+  </script>
+
   <script type="module">
     const host = 'https://unpkg.' + 'com/three@0.160.0';
     Promise.all([
-      import(host + '/build/three.module.js'),
+      import('three'),
       import(host + '/examples/jsm/loaders/GLTFLoader.js'),
       import(host + '/examples/jsm/utils/SkeletonUtils.js')
     ])
@@ -133,7 +141,7 @@
         window.GLTFLoader = loaderMod.GLTFLoader;
         window.SkeletonUtils = skelMod;
         window.logDebug('2. 3D-движок и загрузчик моделей готовы!');
-        return import('./game.js?v=50');
+        return import('./game.js?v=52');
       })
       .catch((err) => {
         window.logDebug('СБОЙ ЗАГРУЗКИ: ' + err.message);
