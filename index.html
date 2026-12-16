@@ -126,19 +126,16 @@
     import(u)
       .then(async (THREE) => {
         window.THREE = THREE;
-        const raw = await (await fetch('./game.js?v=38')).text();
-        const clean = raw
-          .replace("const THREE = window.THREE;", "")
-          .replace("import { ClubAudio } from './audio.js';", "")
-          .replace("import { ClubNPC } from './npc.js';", "");
-        const lines = clean.split('\n');
+        window.logDebug('2. Three.js OK. Сканируем game.js...');
+        const raw = await (await fetch('./game.js?v=39')).text();
+        const lines = raw.split('\n');
         for (let i = 0; i < lines.length; i++) {
-          const line = lines[i];
-          if (/\.\s*[;,\)\]\}]/.test(line) || /[\{\[\(\=]\s*\./.test(line) || /\.\./.test(line)) {
-            window.logDebug('НАЙДЕНО стр.' + (i + 1) + ': ' + line.trim());
+          const s = lines[i].trim();
+          if (s.includes('.;') || s.includes('.,') || s.includes('.)') || s.includes('= .') || s.includes('=.') || s.includes('..')) {
+            window.logDebug('Стр.' + (i + 1) + ': ' + s);
           }
         }
-        return import('./game.js?v=38');
+        return import('./game.js?v=39');
       })
       .catch((err) => window.logDebug('СБОЙ: ' + err.message));
 </script>
