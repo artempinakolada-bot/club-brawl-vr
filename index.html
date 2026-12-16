@@ -121,13 +121,21 @@
     });
   </script>
 
-  <script type="module">
+<script type="module">
     const u = 'https://unpkg.' + 'com/three@0.160.0/build/three.module.js';
     import(u)
-      .then((THREE) => {
+      .then(async (THREE) => {
         window.THREE = THREE;
-        window.logDebug('2. Three.js OK. Запуск клуба...');
-        return import('./game.js?v=34');
+        window.logDebug('2. Three.js OK. Проверяем строку...');
+        const code = await (await fetch('./game.js?v=35')).text();
+        const lines = code.split('\n');
+        for (let i = 0; i < lines.length; i++) {
+          const l = lines[i];
+          if (/[^0-9a-zA-Z_\]\)\}\s'"]\./.test(l) || /\.[^0-9a-zA-Z_\.]/.test(l)) {
+            window.logDebug('Стр.' + (i + 1) + ': ' + l.trim());
+          }
+        }
+        return import('./game.js?v=35');
       })
       .catch((err) => window.logDebug('СБОЙ: ' + err.message));
-  </script>
+</script>
