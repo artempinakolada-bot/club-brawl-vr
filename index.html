@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Club Brawl VR — Клубная потасовка</title>
+  <title>Club Brawl VR</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
     body {
@@ -50,7 +50,6 @@
       color: #fff;
       cursor: pointer;
     }
-    #enter-vr-btn:disabled { background: #443b54; }
     #debug-log {
       margin-top: 10px;
       font-size: 11px;
@@ -69,8 +68,8 @@
   <script type="importmap">
     {
       "imports": {
-        "three": "https://jsdelivr.net",
-        "cannon-es": "https://jsdelivr.net"
+        "three": "https://esm.sh",
+        "cannon-es": "https://esm.sh"
       }
     }
   </script>
@@ -114,8 +113,8 @@
       </div>
     </div>
 
-    <button id="enter-vr-btn">ПРОВЕРКА...</button>
-    <div id="debug-log">Старт диагностики...</div>
+    <button id="enter-vr-btn">ENTER VR (ВОЙТИ В КЛУБ)</button>
+    <div id="debug-log">Готово к запуску...</div>
   </div>
 
   <script>
@@ -127,35 +126,13 @@
       }
     };
     window.addEventListener('error', (e) => {
-      window.logDebug('JS ОШИБКА: ' + e.message + ' (' + (e.filename || '') + ':' + e.lineno + ')');
+      window.logDebug('ОШИБКА: ' + e.message + ' (' + (e.filename || '') + ':' + e.lineno + ')');
     });
     window.addEventListener('unhandledrejection', (e) => {
-      window.logDebug('СБОЙ МОДУЛЯ: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
+      window.logDebug('СБОЙ: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
     });
-
-    (function checkVR() {
-      const btn = document.getElementById('enter-vr-btn');
-      window.logDebug('Protocol: ' + location.protocol);
-      if (!navigator.xr) {
-        btn.textContent = 'НЕТ WEBXR (ОТКРОЙ В META QUEST BROWSER)';
-        window.logDebug('navigator.xr отсутствует.');
-        return;
-      }
-      navigator.xr.isSessionSupported('immersive-vr').then((ok) => {
-        if (ok) {
-          btn.textContent = 'ENTER VR (ВОЙТИ В КЛУБ)';
-          window.logDebug('Шлем Quest найден! Ждём загрузку игры...');
-        } else {
-          btn.textContent = 'VR НЕ ОБНАРУЖЕН';
-          window.logDebug('immersive-vr = false');
-        }
-      }).catch((err) => {
-        btn.textContent = 'ОШИБКА ПРОВЕРКИ VR';
-        window.logDebug('XR err: ' + err.message);
-      });
-    })();
   </script>
 
-  <script type="module" src="./game.js?v=4"></script>
+  <script type="module" src="./game.js?v=5"></script>
 </body>
 </html>
