@@ -6,490 +6,132 @@
   <title>Club Brawl VR</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
-    body { background: #090514; color: #fff; overflow: hidden; height: 100vh; display: flex; align-items: center; justify-content: center; }
-    #ui { position: relative; z-index: 10; width: 92%; max-width: 420px; background: rgba(18, 12, 32, 0.96); border: 2px solid #ff2a85; border-radius: 16px; padding: 20px; }
-    h1 { font-size: 22px; text-align: center; margin-bottom: 14px; color: #ff2a85; }
-    .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 15px; }
-    select { background: #23173d; color: #fff; border: 1px solid #593b9c; border-radius: 6px; padding: 5px; }
-    input[type="checkbox"] { width: 22px; height: 22px; accent-color: #ff2a85; }
-    #vr-btn { width: 100%; padding: 16px; font-size: 18px; font-weight: bold; border: none; border-radius: 12px; background: #ff2a85; color: #fff; cursor: pointer; margin-top: 6px; }
-    #log { margin-top: 10px; font-size: 11px; color: #00f0ff; background: #000; padding: 8px; border-radius: 8px; max-height: 90px; overflow-y: auto; font-family: monospace; white-space: pre-wrap; }
+    body {
+      background: #090514;
+      color: #fff;
+      overflow: hidden;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #ui-overlay {
+      position: relative;
+      z-index: 10;
+      width: 92%;
+      max-width: 440px;
+      background: rgba(18, 12, 32, 0.96);
+      border: 2px solid #ff2a85;
+      border-radius: 16px;
+      padding: 20px;
+    }
+    h1 { font-size: 22px; text-align: center; margin-bottom: 6px; color: #ff2a85; }
+    .subtitle { text-align: center; font-size: 13px; color: #b5a8d5; margin-bottom: 14px; }
+    .settings-box {
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .setting-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+    select, input[type="range"] { background: #23173d; color: #fff; border: 1px solid #593b9c; border-radius: 6px; padding: 4px 8px; }
+    input[type="checkbox"] { width: 20px; height: 20px; accent-color: #ff2a85; }
+    #enter-vr-btn {
+      width: 100%;
+      padding: 15px;
+      font-size: 17px;
+      font-weight: bold;
+      border: none;
+      border-radius: 12px;
+      background: #ff2a85;
+      color: #fff;
+      cursor: pointer;
+    }
+    #debug-log {
+      margin-top: 10px;
+      font-size: 11px;
+      color: #00f0ff;
+      background: #000;
+      padding: 8px;
+      border-radius: 8px;
+      max-height: 120px;
+      overflow-y: auto;
+      font-family: monospace;
+      white-space: pre-wrap;
+    }
     canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
   </style>
 </head>
 <body>
-  <div id="ui">
+  <div id="ui-overlay">
     <h1>CLUB BRAWL VR</h1>
-    <div class="row"><label>Клубная музыка</label><input type="checkbox" id="opt-music" checked /></div>
-    <div class="row"><label>Трек</label><select id="opt-track"><option value="0">Deep House</option><option value="1">Hard Techno</option><option value="2">Drift Phonk</option></select></div>
-    <div class="row"><label>Голоса людей</label><input type="checkbox" id="opt-voice" checked /></div>
-    <div class="row"><label>Синяки и кровь</label><input type="checkbox" id="opt-gore" checked /></div>
-    <button id="vr-btn">ВОЙТИ В КЛУБ (VR)</button>
-    <div id="log">Загрузка движка...</div>
+    <div class="subtitle">Ночной клуб • Физика • ИИ • Травмы</div>
+
+    <div class="settings-box">
+      <div class="setting-row">
+        <label for="opt-music-on">Клубная музыка</label>
+        <input type="checkbox" id="opt-music-on" checked />
+      </div>
+      <div class="setting-row">
+        <label for="opt-track">Трек диджея</label>
+        <select id="opt-track">
+          <option value="0">1. Deep House</option>
+          <option value="1">2. Dark Techno</option>
+          <option value="2">3. Drift Phonk</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <label for="opt-music-vol">Громкость музыки</label>
+        <input type="range" id="opt-music-vol" min="0" max="1" step="0.05" value="0.45" />
+      </div>
+      <div class="setting-row">
+        <label for="opt-voices">Голоса и крики людей</label>
+        <input type="checkbox" id="opt-voices" checked />
+      </div>
+      <div class="setting-row">
+        <label for="opt-gore">Синяки и кровь из носа</label>
+        <input type="checkbox" id="opt-gore" checked />
+      </div>
+      <div class="setting-row">
+        <label for="opt-ai-chaos">Непредсказуемость ИИ</label>
+        <select id="opt-ai-chaos">
+          <option value="normal">Реалистичная</option>
+          <option value="high" selected>Высокая</option>
+        </select>
+      </div>
+    </div>
+
+    <button id="enter-vr-btn">ENTER VR (ВОЙТИ В КЛУБ)</button>
+    <div id="debug-log">1. Экран готов...</div>
   </div>
 
   <script>
-    const log = (m) => { const el = document.getElementById('log'); el.textContent += '\n> ' + m; el.scrollTop = el.scrollHeight; };
-    window.onerror = (m, s, l) => log('ОШИБКА: ' + m + ' (стр.' + l + ')');
+    window.logDebug = function(msg) {
+      const el = document.getElementById('debug-log');
+      if (el) {
+        el.textContent += '\n> ' + msg;
+        el.scrollTop = el.scrollHeight;
+      }
+    };
+    window.addEventListener('error', (e) => {
+      window.logDebug('ОШИБКА: ' + e.message + ' [' + (e.filename || '').split('/').pop() + ':' + e.lineno + ']');
+    });
   </script>
 
   <script type="module">
     const u = 'https://unpkg.' + 'com/three@0.160.0/build/three.module.js';
-    const THREE = await import(u).catch(e => { log('Сбой сети: ' + e.message); throw e; });
-    log('Движок готов! Нажми ВОЙТИ В КЛУБ.');
-    class SoundSystem {
-      constructor() {
-        this.ctx = null;
-        this.musicOn = true;
-        this.voiceOn = true;
-        this.track = 0;
-        this.step = 0;
-        this.beat = 0;
-        this.djBroken = false;
-      }
-      init() {
-        if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-        if (this.ctx.state === 'suspended') this.ctx.resume();
-      }
-      startMusic() {
-        this.init();
-        if (this.timer) return;
-        const loop = () => {
-          if (this.musicOn && !this.djBroken && this.ctx.state === 'running') {
-            const t = this.ctx.currentTime;
-            if (this.step % 4 === 0) {
-              this.beat = 1;
-              this.tone(t, 140, 38, 0.22, 'sine', 0.45);
-            } else { this.beat *= 0.75; }
-            if (this.step % 2 === 1) this.noise(t, 0.04, 0.06);
-            if (this.step === 4 || this.step === 12) this.noise(t, 0.12, 0.2);
-            const bassNotes = this.track === 0 ? [55, 65, 73, 55] : (this.track === 1 ? [41, 41, 44, 37] : [46, 46, 55, 41]);
-            if (this.step % 2 === 0) this.tone(t, bassNotes[(this.step / 2) % 4], 35, 0.2, this.track === 1 ? 'sawtooth' : 'triangle', 0.22);
-            if (this.track === 2 && (this.step === 0 || this.step === 6 || this.step === 10)) this.tone(t, 587, 580, 0.14, 'square', 0.1);
-          }
-          this.step = (this.step + 1) % 16;
-          this.timer = setTimeout(loop, this.track === 1 ? 110 : 122);
-        };
-        loop();
-      }
-      tone(t, f1, f2, dur, type, vol) {
-        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
-        o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
-        g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-        o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + dur + 0.01);
-      }
-      noise(t, dur, vol) {
-        const buf = this.ctx.createBuffer(1, this.ctx.sampleRate * dur, this.ctx.sampleRate);
-        const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-        const s = this.ctx.createBufferSource(), g = this.ctx.createGain();
-        s.buffer = buf; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-        s.connect(g); g.connect(this.ctx.destination); s.start(t);
-      }
-      punch(slap) { this.init(); this.tone(this.ctx.currentTime, slap ? 420 : 135, slap ? 90 : 30, 0.15, slap ? 'sawtooth' : 'sine', 0.55); }
-      glass() { this.init(); for (let i = 0; i < 5; i++) this.tone(this.ctx.currentTime + i * 0.02, 2400 + Math.random() * 2500, 600, 0.1, 'triangle', 0.2); }
-      drink() { this.init(); this.tone(this.ctx.currentTime, 180, 420, 0.14, 'sine', 0.3); }
-      say(text, pitch = 1) {
-        if (!this.voiceOn || !('speechSynthesis' in window) || window.speechSynthesis.speaking) return;
-        const u = new SpeechSynthesisUtterance(text); u.lang = 'ru-RU'; u.pitch = pitch; u.rate = 1.08;
-        window.speechSynthesis.speak(u);
-      }
-    }
-    const NAMES = ['Артур', 'Димон', 'Макс', 'Серый', 'Колян', 'Влад'];
-    class ClubPerson {
-      constructor(scene, snd, pos) {
-        this.scene = scene; this.snd = snd;
-        this.name = NAMES[Math.floor(Math.random() * NAMES.length)];
-        this.hp = 90 + Math.floor(Math.random() * 60);
-        this.maxHp = this.hp;
-        this.power = 0.8 + Math.random() * 0.7;
-        this.speed = 2.0 + Math.random() * 0.8;
-        this.coward = Math.random() < 0.25;
-        this.pitch = 0.8 + Math.random() * 0.4;
-        this.state = 'chill'; // chill, fight, flee, knocked, ally
-        this.target = null; this.isAlly = false; this.allyTimer = 0;
-        this.knockTimer = 0; this.cd = 0; this.noseBlood = 0; this.bruises = [];
-        this.vel = new THREE.Vector3(); this.phase = Math.random() * 6;
-        this.skin = ['#f2c6a0', '#e5b085', '#d49a6a', '#f7d5b8'][Math.floor(Math.random() * 4)];
-        this.shirt = [0x1e1b4b, 0x881337, 0x14532d, 0xb45309, 0x3b0764][Math.floor(Math.random() * 5)];
-
-        this.root = new THREE.Group();
-        this.root.position.copy(pos);
-        this.scene.add(this.root);
-
-        this.faceCanvas = document.createElement('canvas');
-        this.faceCanvas.width = 256; this.faceCanvas.height = 256;
-        this.faceCtx = this.faceCanvas.getContext('2d');
-        this.faceTex = new THREE.CanvasTexture(this.faceCanvas);
-        this.drawFace();
-        this.buildMesh();
-      }
-      drawFace() {
-        const c = this.faceCtx;
-        c.fillStyle = this.skin; c.fillRect(0, 0, 256, 256);
-        c.strokeStyle = '#221108'; c.lineWidth = 7;
-        const b = this.state === 'fight' ? 8 : -2;
-        c.beginPath(); c.moveTo(76, 95 + b); c.lineTo(112, 95 - b); c.moveTo(180, 95 + b); c.lineTo(144, 95 - b); c.stroke();
-        c.fillStyle = '#993333'; c.beginPath(); c.ellipse(128, 176, 18, this.state === 'knocked' ? 10 : 5, 0, 0, Math.PI * 2); c.fill();
-        if (document.getElementById('opt-gore').checked) {
-          for (const br of this.bruises) {
-            const g = c.createRadialGradient(br.x, br.y, 2, br.x, br.y, br.r);
-            g.addColorStop(0, 'rgba(45,10,60,0.88)'); g.addColorStop(0.6, 'rgba(110,20,60,0.5)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-            c.fillStyle = g; c.beginPath(); c.arc(br.x, br.y, br.r, 0, Math.PI * 2); c.fill();
-          }
-          if (this.noseBlood > 0) {
-            c.strokeStyle = '#a80000'; c.lineWidth = 3 + this.noseBlood * 3;
-            c.beginPath(); c.moveTo(122, 146); c.lineTo(123, 165 + this.noseBlood * 25);
-            if (this.noseBlood > 0.4) { c.moveTo(134, 146); c.lineTo(133, 170 + this.noseBlood * 30); }
-            c.stroke();
-          }
-        }
-        this.faceTex.needsUpdate = true;
-      }
-      buildMesh() {
-        const skinM = new THREE.MeshStandardMaterial({ color: this.skin, roughness: 0.6 });
-        const faceM = new THREE.MeshStandardMaterial({ map: this.faceTex, roughness: 0.55 });
-        const shirtM = new THREE.MeshStandardMaterial({ color: this.shirt, roughness: 0.8 });
-        const pantsM = new THREE.MeshStandardMaterial({ color: 0x161822, roughness: 0.85 });
-
-        this.body = new THREE.Group(); this.body.position.y = 0.95; this.root.add(this.body);
-        const chest = new THREE.Mesh(new THREE.CapsuleGeometry(0.19, 0.36, 8, 14), shirtM);
-        chest.position.y = 0.26; chest.scale.set(1.15, 1, 0.78); this.body.add(chest);
-
-        this.head = new THREE.Group(); this.head.position.y = 0.56; this.body.add(this.head);
-        const skull = new THREE.Mesh(new THREE.SphereGeometry(0.135, 20, 20), faceM);
-        skull.position.y = 0.14; skull.rotation.y = -Math.PI / 2; this.head.add(skull);
-        const nose = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.05, 8), skinM);
-        nose.position.set(0, 0.135, 0.135); nose.rotation.x = 0.35; this.head.add(nose);
-        [-1, 1].forEach(s => {
-          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.019, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-          eye.position.set(s * 0.044, 0.165, 0.114);
-          const pup = new THREE.Mesh(new THREE.SphereGeometry(0.01, 8, 8), new THREE.MeshBasicMaterial({ color: 0x111111 }));
-          pup.position.z = 0.013; eye.add(pup); this.head.add(eye);
-        });
-        const hair = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), new THREE.MeshStandardMaterial({ color: 0x1c140d }));
-        hair.position.set(0, 0.15, -0.01); this.head.add(hair);
-
-        this.lArm = this.makeLimb(shirtM, skinM, -0.25, 0.44, 0.24);
-        this.rArm = this.makeLimb(shirtM, skinM, 0.25, 0.44, 0.24);
-        this.body.add(this.lArm, this.rArm);
-        this.lLeg = this.makeLimb(pantsM, pantsM, -0.11, -0.02, 0.42);
-        this.rLeg = this.makeLimb(pantsM, pantsM, 0.11, -0.02, 0.42);
-        this.body.add(this.lLeg, this.rLeg);
-
-        this.bubCanvas = document.createElement('canvas'); this.bubCanvas.width = 512; this.bubCanvas.height = 128;
-        this.bubTex = new THREE.CanvasTexture(this.bubCanvas);
-        this.bub = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.bubTex, transparent: true }));
-        this.bub.position.set(0, 2.05, 0); this.bub.scale.set(1.4, 0.35, 1); this.bub.visible = false;
-        this.root.add(this.bub); this.bubTimer = 0;
-      }
-      makeLimb(m1, m2, x, y, len) {
-        const g = new THREE.Group(); g.position.set(x, y, 0);
-        const top = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, len, 6, 10), m1); top.position.y = -len * 0.6;
-        const bot = new THREE.Mesh(new THREE.CapsuleGeometry(0.048, len, 6, 10), m2); bot.position.y = -len * 1.65;
-        g.add(top, bot); return g;
-      }
-      say(txt) {
-        const c = this.bubCanvas.getContext('2d'); c.clearRect(0, 0, 512, 128);
-        c.fillStyle = 'rgba(15,10,28,0.88)'; c.strokeStyle = this.isAlly ? '#00f5d4' : '#ff2a85'; c.lineWidth = 4;
-        c.beginPath(); c.roundRect(12, 16, 488, 96, 20); c.fill(); c.stroke();
-        c.fillStyle = '#fff'; c.font = 'bold 25px sans-serif'; c.textAlign = 'center';
-        c.fillText(this.name + ': ' + txt, 256, 72, 460);
-        this.bubTex.needsUpdate = true; this.bub.visible = true; this.bubTimer = 2.6;
-        this.snd.say(txt, this.pitch);
-      }
-      hit(dmg, isHead, isSlap, attacker, dir) {
-        if (this.state === 'knocked') return;
-        this.hp -= dmg; this.isAlly = false;
-        if (isHead) {
-          this.bruises.push({ x: 95 + Math.random() * 66, y: 100 + Math.random() * 75, r: isSlap ? 24 : 18 });
-          if (Math.random() < 0.65) this.noseBlood = Math.min(1, this.noseBlood + 0.4);
-          this.drawFace();
-        }
-        if (dir) this.vel.addScaledVector(dir, isSlap ? 3.5 : 4.8);
-        if (this.hp <= 0 || (isHead && dmg > 26 && Math.random() < 0.45)) {
-          this.state = 'knocked'; this.knockTimer = 6.5;
-          this.root.rotation.x = -Math.PI / 2; this.root.position.y = 0.22;
-          this.bruises.push({ x: 128, y: 70, r: 22 }); this.drawFace();
-          this.say('Ой, башкой приложился!'); return;
-        }
-        if (this.coward && this.hp < this.maxHp * 0.6) {
-          this.state = 'flee'; this.target = attacker; this.say('Не бей, братан!');
-        } else {
-          this.state = 'fight'; this.target = attacker;
-          this.say(isSlap ? 'Ты кому леща дал?!' : 'Ну всё, держись!');
-        }
-      }
-      joinGang() {
-        if (this.state === 'knocked' || (this.state === 'fight' && this.target === 'player')) return;
-        this.isAlly = true; this.allyTimer = 45; this.state = 'ally';
-        this.say('Базару нет, я в твоей банде!');
-      }
-      update(dt, pPos, all, onHitPlayer) {
-        this.phase += dt * (this.state === 'fight' ? 11 : 4.5);
-        if (this.bubTimer > 0) { this.bubTimer -= dt; if (this.bubTimer <= 0) this.bub.visible = false; }
-        this.root.position.addScaledVector(this.vel, dt); this.vel.multiplyScalar(0.85);
-        this.root.position.x = THREE.MathUtils.clamp(this.root.position.x, -6.5, 6.5);
-        this.root.position.z = THREE.MathUtils.clamp(this.root.position.z, -6.5, 6.5);
-
-        if (this.state === 'knocked') {
-          this.knockTimer -= dt;
-          if (this.knockTimer <= 0) { this.state = 'fight'; this.hp = 50; this.root.rotation.x = 0; this.root.position.y = 0; this.say('Я ещё не закончил!'); }
-          return;
-        }
-        if (this.isAlly) {
-          this.allyTimer -= dt;
-          if (this.allyTimer <= 0) { this.isAlly = false; this.state = 'chill'; }
-          const enemy = all.find(n => n !== this && n.state === 'fight' && n.target === 'player');
-          if (enemy) { this.state = 'fight'; this.target = enemy; }
-          else {
-            const d = new THREE.Vector3().subVectors(pPos, this.root.position).setY(0);
-            if (d.length() > 1.5) { d.normalize(); this.root.position.addScaledVector(d, this.speed * dt); this.root.lookAt(pPos.x, 0, pPos.z); }
-            return;
-          }
-        } else if (this.state === 'chill') {
-          const brawl = all.find(n => n !== this && n.state === 'fight' && n.root.position.distanceTo(this.root.position) < 4.5);
-          if (brawl && Math.random() < 0.01) {
-            this.state = 'fight'; this.target = Math.random() < 0.65 ? 'player' : brawl;
-            this.say(this.target === 'player' ? 'Наших не трогай!' : 'Замес! Я в деле!');
-          } else {
-            this.body.rotation.z = Math.sin(this.phase) * 0.1;
-            this.lArm.rotation.x = -0.5 + Math.sin(this.phase * 2) * 0.3;
-            this.rArm.rotation.x = -0.5 - Math.sin(this.phase * 2) * 0.3;
-            return;
-          }
-        }
-        const tPos = this.target === 'player' ? pPos : (this.target ? this.target.root.position : pPos);
-        const dir = new THREE.Vector3().subVectors(tPos, this.root.position).setY(0);
-        const dist = dir.length(); dir.normalize();
-        if (this.state === 'flee') {
-          this.root.position.addScaledVector(dir, -this.speed * 1.2 * dt);
-          this.root.lookAt(this.root.position.x - dir.x, 0, this.root.position.z - dir.z);
-          return;
-        }
-        this.root.lookAt(this.root.position.x + dir.x, 0, this.root.position.z + dir.z);
-        const s = Math.sin(this.phase);
-        this.lLeg.rotation.x = s * 0.5; this.rLeg.rotation.x = -s * 0.5;
-        if (dist > 1.05) {
-          this.root.position.addScaledVector(dir, this.speed * dt);
-        } else {
-          this.cd -= dt;
-          if (this.cd <= 0) {
-            this.cd = 1.15; this.rArm.rotation.x = -1.7; setTimeout(() => { if (this.rArm) this.rArm.rotation.x = -0.4; }, 200);
-            this.snd.punch(false);
-            const dmg = Math.round(12 * this.power);
-            if (this.target === 'player') onHitPlayer(dmg);
-            else if (this.target) this.target.hit(dmg, Math.random() < 0.5, false, this, dir);
-          }
-        }
-      }
-    }
-    const snd = new SoundSystem();
-    const scene = new THREE.Scene(); scene.background = new THREE.Color(0x070410); scene.fog = new THREE.FogExp2(0x0b0518, 0.045);
-    const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.05, 50);
-    const rig = new THREE.Group(); rig.position.set(0, 0, 3.8); rig.add(camera); scene.add(rig);
-    const renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setSize(window.innerWidth, window.innerHeight); renderer.xr.enabled = true;
-    document.body.appendChild(renderer.domElement);
-
-    scene.add(new THREE.AmbientLight(0x4a2c7a, 1.3));
-    const pLight = new THREE.PointLight(0xff2a85, 4.5, 16); pLight.position.set(-4, 3.6, -2); scene.add(pLight);
-    const cLight = new THREE.PointLight(0x00f0ff, 4.5, 16); cLight.position.set(4, 3.6, 2); scene.add(cLight);
-
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(14.4, 14.4), new THREE.MeshStandardMaterial({ color: 0x13111c, roughness: 0.35 }));
-    floor.rotation.x = -Math.PI / 2; scene.add(floor);
-    const wallM = new THREE.MeshStandardMaterial({ color: 0x181326, roughness: 0.85 });
-    [[0, 2.1, -7.2, 0], [0, 2.1, 7.2, Math.PI], [-7.2, 2.1, 0, Math.PI / 2], [7.2, 2.1, 0, -Math.PI / 2]].forEach(w => {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(14.4, 4.2), wallM); m.position.set(w[0], w[1], w[2]); m.rotation.y = w[3]; scene.add(m);
-    });
-    const door = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.3, 0.12), new THREE.MeshStandardMaterial({ color: 0x2b2d38 }));
-    door.position.set(0, 1.15, 7.14); scene.add(door);
-
-    const surfaces = [];
-    const addBox = (w, h, d, x, y, z, col) => {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: col }));
-      m.position.set(x, y, z); scene.add(m);
-      surfaces.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2, topY: y + h / 2 });
-    };
-    addBox(4.8, 1.12, 0.95, 0, 0.56, -5.8, 0x2a1810); // Бар
-    addBox(2.2, 1.05, 0.9, -4.8, 0.525, -5.5, 0x111827); // Диджей
-    const djDeck = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.12, 0.55), new THREE.MeshStandardMaterial({ color: 0x00f0ff, emissive: 0x006688 }));
-    djDeck.position.set(-4.8, 1.11, -5.5); scene.add(djDeck);
-    addBox(1.1, 0.85, 1.1, -4.8, 0.425, 1.5, 0x261c33); addBox(1.1, 0.85, 1.1, 4.8, 0.425, 1.5, 0x261c33);
-
-    const props = [];
-    const makeProp = (type, x, y, z, col) => {
-      const isChair = type === 'chair';
-      const mesh = isChair
-        ? new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.18, 0.56, 12), new THREE.MeshStandardMaterial({ color: col }))
-        : new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.042, type === 'bottle' ? 0.27 : 0.12, 10), new THREE.MeshStandardMaterial({ color: col, transparent: true, opacity: 0.82 }));
-      mesh.position.set(x, y, z); scene.add(mesh);
-      props.push({ type, mesh, halfH: isChair ? 0.28 : (type === 'bottle' ? 0.135 : 0.06), dmg: isChair ? 38 : 25, fragile: !isChair, broken: false, vel: new THREE.Vector3(), sips: isChair ? 0 : 3, sipCd: 0, held: null });
-    };
-    [[-1.3, 1.26, -5.7, 0x15803d], [-0.4, 1.26, -5.8, 0xb45309], [0.6, 1.26, -5.7, 0x15803d], [1.4, 1.26, -5.8, 0xb45309], [-4.7, 0.99, 1.4, 0x15803d], [4.7, 0.99, 1.5, 0xb45309]].forEach(b => makeProp('bottle', b[0], b[1], b[2], b[3]));
-    [[-0.9, 1.18, -5.6], [0.2, 1.18, -5.6], [1.0, 1.18, -5.6]].forEach(g => makeProp('glass', g[0], g[1], g[2], 0xbae6fd));
-    [[-1.5, 0.28, -4.6], [0.0, 0.28, -4.6], [1.5, 0.28, -4.6], [-3.8, 0.28, 1.5], [3.8, 0.28, 1.5]].forEach(c => makeProp('chair', c[0], c[1], c[2], 0x3f2e3e));
-
-    const npcs = [[-2.1, 0.2], [1.9, -0.4], [-0.3, -2.3], [2.8, 1.8], [-3.2, -2.6], [0.4, -4.3]].map(p => new ClubPerson(scene, snd, new THREE.Vector3(p[0], 0, p[1])));
-
-    const hands = [0, 1].map(i => {
-      const ctrl = renderer.xr.getController(i); rig.add(ctrl);
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.055, 0.13), new THREE.MeshStandardMaterial({ color: 0xf1c29b })); ctrl.add(mesh);
-      const h = { i, ctrl, mesh, prev: new THREE.Vector3(), vel: new THREE.Vector3(), fist: false, grab: null, cd: 0, gp: null };
-      ctrl.addEventListener('connected', e => { h.gp = e.data.gamepad; });
-      ctrl.addEventListener('selectstart', () => { h.fist = true; mesh.scale.set(0.95, 1.35, 0.72); });
-      ctrl.addEventListener('selectend', () => { h.fist = false; mesh.scale.set(1, 1, 1); });
-      ctrl.addEventListener('squeezestart', () => {
-        if (h.grab) return; const hp = new THREE.Vector3(); ctrl.getWorldPosition(hp);
-        const found = props.find(p => !p.broken && !p.held && p.mesh.position.distanceTo(hp) < 0.45);
-        if (found) { h.grab = found; found.held = h; found.vel.set(0, 0, 0); }
+    import(u)
+      .then((THREE) => {
+        window.THREE = THREE;
+        window.logDebug('2. Three.js OK. Запуск клуба...');
+        return import('./game.js?v=30');
+      })
+      .catch((err) => {
+        window.logDebug('СБОЙ: ' + err.message);
       });
-      ctrl.addEventListener('squeezeend', () => {
-        if (!h.grab) return; h.grab.vel.copy(h.vel).multiplyScalar(1.4); h.grab.held = null; h.grab = null;
-      });
-      return h;
-    });
-
-    let drunk = 0, hp = 100, flash = 0, prevHead = null, dodgeSpd = 0;
-    const redScreen = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 10), new THREE.MeshBasicMaterial({ color: 0xaa0000, transparent: true, opacity: 0, side: THREE.BackSide, depthTest: false }));
-    camera.add(redScreen);
-
-    const syncOpts = () => {
-      snd.musicOn = document.getElementById('opt-music').checked;
-      snd.track = parseInt(document.getElementById('opt-track').value, 10);
-      snd.voiceOn = document.getElementById('opt-voice').checked;
-    };
-    document.getElementById('vr-btn').onclick = async () => {
-      try {
-        if (!navigator.xr) { log('Открой эту ссылку в браузере шлема Meta Quest!'); return; }
-        syncOpts(); snd.startMusic();
-        const session = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor'] });
-        await renderer.xr.setSession(session);
-        document.getElementById('ui').style.display = 'none';
-      } catch (e) { log('Ошибка VR: ' + e.message); }
-    };
-
-    const clock = new THREE.Clock();
-    renderer.setAnimationLoop(() => {
-      const dt = Math.min(clock.getDelta(), 0.05), el = clock.elapsedTime;
-      pLight.intensity = 3 + snd.beat * 4.5; cLight.intensity = 3 + (1 - snd.beat) * 4;
-      if (flash > 0) { flash = Math.max(0, flash - dt * 2.5); redScreen.material.opacity = flash * 0.55; }
-
-      const headPos = new THREE.Vector3(); camera.getWorldPosition(headPos);
-      if (prevHead && dt > 0) dodgeSpd = headPos.distanceTo(prevHead) / dt;
-      prevHead = headPos.clone();
-
-      let mx = 0, mz = 0, tx = 0, recruit = false;
-      hands.forEach(h => {
-        if (!h.gp || !h.gp.axes) return;
-        if (h.i === 0 && h.gp.axes.length >= 4) { mx = h.gp.axes[2]; mz = h.gp.axes[3]; }
-        if (h.i === 1 && h.gp.axes.length >= 4) tx = h.gp.axes[2];
-        if ((h.gp.buttons[4] && h.gp.buttons[4].pressed) || (h.gp.buttons[5] && h.gp.buttons[5].pressed)) recruit = true;
-      });
-      if (Math.abs(tx) > 0.2) rig.rotation.y -= tx * 1.9 * dt;
-      const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd); fwd.y = 0; fwd.normalize();
-      const rgt = new THREE.Vector3(-fwd.z, 0, fwd.x);
-      if (Math.abs(mx) > 0.15 || Math.abs(mz) > 0.15) { rig.position.addScaledVector(fwd, -mz * 2.5 * dt); rig.position.addScaledVector(rgt, mx * 2.5 * dt); }
-      if (drunk > 0.02) {
-        drunk = Math.max(0, drunk - dt * 0.012);
-        rig.position.x += Math.sin(el * 2.1) * drunk * 0.6 * dt;
-        rig.rotation.z = Math.sin(el * 1.7) * drunk * 0.14;
-        camera.fov = 72 + Math.sin(el * 2.5) * drunk * 11; camera.updateProjectionMatrix();
-      } else { rig.rotation.z *= 0.9; }
-      rig.position.x = THREE.MathUtils.clamp(rig.position.x, -6.6, 6.6);
-      rig.position.z = THREE.MathUtils.clamp(rig.position.z, -6.6, 6.6);
-
-      if (recruit) { const ally = npcs.find(n => !n.isAlly && n.root.position.distanceTo(headPos) < 2.2); if (ally) ally.joinGang(); }
-
-      hands.forEach(h => {
-        if (h.cd > 0) h.cd -= dt;
-        const wp = new THREE.Vector3(), wq = new THREE.Quaternion(); h.ctrl.getWorldPosition(wp); h.ctrl.getWorldQuaternion(wq);
-        if (dt > 0) h.vel.subVectors(wp, h.prev).divideScalar(dt); h.prev.copy(wp);
-        if (h.grab && !h.grab.broken) {
-          h.grab.mesh.position.copy(wp); h.grab.mesh.quaternion.copy(wq);
-          if (h.grab.sipCd > 0) h.grab.sipCd -= dt;
-          if (h.grab.sips > 0 && h.grab.sipCd <= 0 && wp.distanceTo(headPos) < 0.26) { h.grab.sips--; h.grab.sipCd = 1.5; drunk = Math.min(1, drunk + 0.3); snd.drink(); }
-        }
-        const spd = h.vel.length();
-        if (spd > 1.7 && h.cd <= 0) {
-          if (!snd.djBroken && wp.distanceTo(djDeck.position) < 0.85) { snd.djBroken = true; snd.glass(); djDeck.material.emissive.setHex(0); h.cd = 0.5; return; }
-          for (const n of npcs) {
-            if (n.state === 'knocked') continue;
-            const nh = new THREE.Vector3(); n.head.getWorldPosition(nh);
-            const hitH = wp.distanceTo(nh) < 0.35, hitB = wp.distanceTo(n.root.position.clone().add(new THREE.Vector3(0, 1.15, 0))) < 0.42;
-            if (hitH || hitB) {
-              h.cd = 0.35; const slap = !h.fist && !h.grab;
-              const dmg = Math.round((h.grab ? h.grab.dmg : (slap ? 14 : 20)) * Math.min(2, spd * 0.55));
-              snd.punch(slap);
-              if (h.grab && h.grab.fragile && spd > 2.4) { h.grab.broken = true; h.grab.mesh.visible = false; snd.glass(); h.grab = null; }
-              n.hit(dmg, hitH, slap, 'player', h.vel.clone().normalize()); break;
-            }
-          }
-        }
-      });
-
-      props.forEach(p => {
-        if (p.broken || p.held) return;
-        let gy = p.halfH;
-        for (const s of surfaces) if (p.mesh.position.x >= s.minX && p.mesh.position.x <= s.maxX && p.mesh.position.z >= s.minZ && p.mesh.position.z <= s.maxZ && p.mesh.position.y >= s.topY + p.halfH - 0.05) { gy = s.topY + p.halfH; break; }
-        if (p.mesh.position.y > gy + 0.005 || p.vel.lengthSq() > 0.001) {
-          p.vel.y -= 9.8 * dt;
-          p.mesh.position.addScaledVector(p.vel, dt);
-          if (p.mesh.position.y <= gy) {
-            if (p.fragile && Math.abs(p.vel.y) > 3.5) {
-              p.broken = true;
-              p.mesh.visible = false;
-              snd.glass();
-              return;
-            }
-            p.mesh.position.y = gy;
-            p.vel.y = -p.vel.y * 0.25;
-            p.vel.x *= 0.65;
-            p.vel.z *= 0.65;
-            if (p.vel.length() < 0.15) p.vel.set(0, 0, 0);
-          }
-          if (Math.abs(p.mesh.position.x) > 7) {
-            p.mesh.position.x = Math.sign(p.mesh.position.x) * 7;
-            p.vel.x *= -0.5;
-          }
-          if (Math.abs(p.mesh.position.z) > 7) {
-            p.mesh.position.z = Math.sign(p.mesh.position.z) * 7;
-            p.vel.z *= -0.5;
-          }
-        }
-        if (p.vel.length() > 2.8) {
-          for (const n of npcs) {
-            if (n.state === 'knocked') continue;
-            const nh = new THREE.Vector3();
-            n.head.getWorldPosition(nh);
-            if (p.mesh.position.distanceTo(nh) < 0.4) {
-              n.hit(p.dmg, true, false, 'player', p.vel.clone().normalize());
-              if (p.fragile) {
-                p.broken = true;
-                p.mesh.visible = false;
-                snd.glass();
-              } else {
-                p.vel.multiplyScalar(-0.3);
-              }
-              break;
-            }
-          }
-        }
-      });
-
-      const pFloor = headPos.clone();
-      pFloor.y = 0;
-      npcs.forEach(n => n.update(dt, pFloor, npcs, (dmg) => {
-        if (dodgeSpd > 1.35) return;
-        hp = Math.max(0, hp - dmg);
-        flash = 1;
-        if (hp <= 0) {
-          hp = 100;
-          rig.rotation.z = 1.1;
-          setTimeout(() => { rig.rotation.z = 0; }, 3500);
-        }
-      }));
-
-      renderer.render(scene, camera);
-    });
   </script>
 </body>
 </html>
