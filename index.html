@@ -121,22 +121,22 @@
     });
   </script>
 
-  <script type="module">
-    const cdn = 'https://esm.' + 'sh/three@0.160.0';
+<script type="module">
+    const base = 'https://unpkg.' + 'com/three@0.160.0';
     Promise.all([
-      import(cdn),
-      import(cdn + '/examples/jsm/loaders/GLTFLoader.js'),
-      import(cdn + '/examples/jsm/utils/SkeletonUtils.js')
+      import(base + '/build/three.module.js'),
+      import(base + '/examples/jsm/loaders/GLTFLoader.js?module').catch(() => ({})),
+      import(base + '/examples/jsm/utils/SkeletonUtils.js?module').catch(() => null)
     ])
       .then(([THREE, loaderMod, skelMod]) => {
         window.THREE = THREE;
-        window.GLTFLoader = loaderMod.GLTFLoader;
-        window.SkeletonUtils = skelMod;
-        window.logDebug('2. 3D-движок и загрузчик моделей готовы!');
-        return import('./game.js?v=54');
+        window.GLTFLoader = loaderMod.GLTFLoader || null;
+        window.SkeletonUtils = skelMod || null;
+        window.logDebug('2. Движок готов! Запускаем...');
+        return import('./game.js?v=55');
       })
       .catch((err) => {
-        window.logDebug('СБОЙ ЗАГРУЗКИ: ' + err.message);
+        window.logDebug('СБОЙ: ' + err.message);
       });
   </script>
 </body>
