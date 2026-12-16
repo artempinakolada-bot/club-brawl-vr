@@ -126,20 +126,23 @@
     import(u)
       .then(async (THREE) => {
         window.THREE = THREE;
-        window.logDebug('2. Three.js OK. Загружаем game.js...');
-        const res = await fetch('./game.js?v=20');
-        const txt = await res.text();
-        const lines = txt.split('\n');
-        lines.forEach((line, idx) => {
-          if (line.includes('=.') || line.includes('= .') || line.includes('= ;') || line.includes('=;')) {
-            window.logDebug('Подозрительная строка ' + (idx + 1) + ': ' + line.trim());
+        window.logDebug('2. Three.js OK. Проверяем код...');
+        const files = ['audio.js', 'npc.js', 'game.js'];
+        for (let i = 0; i < files.length; i++) {
+          const fname = files[i];
+          const res = await fetch('./' + fname + '?v=21');
+          const txt = await res.text();
+          const lines = txt.split('\n');
+          for (let l = 0; l < lines.length; l++) {
+            const s = lines[l].trim();
+            if (s.startsWith('.') || s.includes('..') || s.endsWith('.')) {
+              window.logDebug(fname + ' стр.' + (l + 1) + ': ' + s);
+            }
           }
-        });
-        return import('./game.js?v=20');
+        }
+        return import('./game.js?v=21');
       })
       .catch((err) => {
         window.logDebug('СБОЙ: ' + err.message);
       });
   </script>
-</body>
-</html>
