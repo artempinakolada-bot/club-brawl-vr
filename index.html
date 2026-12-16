@@ -123,19 +123,5 @@
 
 <script type="module">
     const u = 'https://unpkg.' + 'com/three@0.160.0/build/three.module.js';
-    import(u)
-      .then(async (THREE) => {
-        window.THREE = THREE;
-        window.logDebug('2. Three.js OK. Сканируем game.js...');
-        const raw = await (await fetch('./game.js?v=39')).text();
-        const lines = raw.split('\n');
-        for (let i = 0; i < lines.length; i++) {
-          const s = lines[i].trim();
-          if (s.includes('.;') || s.includes('.,') || s.includes('.)') || s.includes('= .') || s.includes('=.') || s.includes('..')) {
-            window.logDebug('Стр.' + (i + 1) + ': ' + s);
-          }
-        }
-        return import('./game.js?v=39');
-      })
-      .catch((err) => window.logDebug('СБОЙ: ' + err.message));
+    import(u).then((THREE) => { window.THREE = THREE; return import('./game.js?v=40'); }).catch((e) => window.logDebug('СБОЙ: ' + e.message));
 </script>
