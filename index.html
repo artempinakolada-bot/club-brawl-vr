@@ -124,14 +124,27 @@
   <script type="module">
     const u = 'https://unpkg.' + 'com/three@0.160.0/build/three.module.js';
     import(u)
-      .then((THREE) => {
+      .then(async (THREE) => {
         window.THREE = THREE;
-        window.logDebug('2. Three.js OK. Запуск клуба...');
-        return import('./game.js?v=30');
+        window.logDebug('2. Three.js OK. Ищем точку в game.js...');
+        const txt = await (await fetch('./game.js?v=31')).text();
+        const body = txt
+          .replace("const THREE = window.THREE;", "")
+          .replace("import { ClubAudio } from './audio.js';", "")
+          .replace("import { ClubNPC } from './npc.js';", "");
+        try {
+          new Function(body);
+          window.logDebug('Синтаксис OK! Запускаем...');
+          return import('./game.js?v=31');
+        } catch (err) {
+          window.logDebug('НАЙДЕНА ОШИБКА: ' + err.message);
+          const lines = txt.split('\n');
+          lines.forEach((l, i) => {
+            if (l.includes('= ;') || l.includes('=;') || l.includes('..') || l.includes('.;')) {
+              window.logDebug('Стр.' + (i + 1) + ': ' + l.trim());
+            }
+          });
+        }
       })
-      .catch((err) => {
-        window.logDebug('СБОЙ: ' + err.message);
-      });
+      .catch((err) => window.logDebug('СБОЙ: ' + err.message));
   </script>
-</body>
-</html>
