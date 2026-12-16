@@ -601,7 +601,7 @@ class ClubBrawlGame {
       }
     }
 
-    for (let i = this.shards.length - 1; i >= 0; i--) {
+    for (let i = this.shards,length - 1; i >= 0; i--) {
       const s = this.shards[i];
       s.life -= dt;
       s.vel.y -= 9.8 * dt;
