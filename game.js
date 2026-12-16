@@ -687,6 +687,4 @@ class ClubBrawlGame {
   }
 }
 
-window.addEventListener('DOMContentLoaded', () => {
-  new ClubBrawlGame();
-});
+new ClubBrawlGame();
