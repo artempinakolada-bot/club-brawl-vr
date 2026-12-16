@@ -129,27 +129,31 @@
     }
   </script>
 
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://unpkg.com"
+<script>
+    const h = 'https://unpkg.' + 'com/three@0.160.0';
+    const m = document.createElement('script');
+    m.type = 'importmap';
+    m.textContent = JSON.stringify({
+      imports: {
+        "three": h + "/build/three.module.js",
+        "three/addons/": h + "/examples/jsm/"
       }
-    }
+    });
+    document.head.appendChild(m);
   </script>
 
   <script type="module">
-    const host = 'https://unpkg.' + 'com/three@0.160.0';
     Promise.all([
       import('three'),
-      import(host + '/examples/jsm/loaders/GLTFLoader.js'),
-      import(host + '/examples/jsm/utils/SkeletonUtils.js')
+      import('three/addons/loaders/GLTFLoader.js'),
+      import('three/addons/utils/SkeletonUtils.js')
     ])
       .then(([THREE, loaderMod, skelMod]) => {
         window.THREE = THREE;
         window.GLTFLoader = loaderMod.GLTFLoader;
         window.SkeletonUtils = skelMod;
         window.logDebug('2. 3D-движок и загрузчик моделей готовы!');
-        return import('./game.js?v=52');
+        return import('./game.js?v=53');
       })
       .catch((err) => {
         window.logDebug('СБОЙ ЗАГРУЗКИ: ' + err.message);
