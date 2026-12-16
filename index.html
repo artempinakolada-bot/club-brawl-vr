@@ -68,7 +68,7 @@
 <body>
   <div id="ui-overlay">
     <h1>CLUB BRAWL VR</h1>
-    <div class="subtitle">Ночной клуб • Физика • ИИ • Травмы</div>
+    <div class="subtitle">Реалистичные 3D-модели • Бокс • Такси • Клуб</div>
 
     <div class="settings-box">
       <div class="setting-row">
@@ -88,7 +88,7 @@
         <input type="range" id="opt-music-vol" min="0" max="1" step="0.05" value="0.45" />
       </div>
       <div class="setting-row">
-        <label for="opt-voices">Голоса и крики людей</label>
+        <label for="opt-voices">Голоса и выдохи</label>
         <input type="checkbox" id="opt-voices" checked />
       </div>
       <div class="setting-row">
@@ -104,7 +104,7 @@
       </div>
     </div>
 
-    <button id="enter-vr-btn">ENTER VR (ВОЙТИ В КЛУБ)</button>
+    <button id="enter-vr-btn">ENTER VR (ВОЙТИ В ИГРУ)</button>
     <div id="debug-log">1. Экран готов...</div>
   </div>
 
@@ -121,7 +121,23 @@
     });
   </script>
 
-<script type="module">
-    const u = 'https://unpkg.' + 'com/three@0.160.0/build/three.module.js';
-    import(u).then((THREE) => { window.THREE = THREE; return import('./game.js?v=40'); }).catch((e) => window.logDebug('СБОЙ: ' + e.message));
-</script>
+  <script type="module">
+    const host = 'https://unpkg.' + 'com/three@0.160.0';
+    Promise.all([
+      import(host + '/build/three.module.js'),
+      import(host + '/examples/jsm/loaders/GLTFLoader.js'),
+      import(host + '/examples/jsm/utils/SkeletonUtils.js')
+    ])
+      .then(([THREE, loaderMod, skelMod]) => {
+        window.THREE = THREE;
+        window.GLTFLoader = loaderMod.GLTFLoader;
+        window.SkeletonUtils = skelMod;
+        window.logDebug('2. 3D-движок и загрузчик моделей готовы!');
+        return import('./game.js?v=50');
+      })
+      .catch((err) => {
+        window.logDebug('СБОЙ ЗАГРУЗКИ: ' + err.message);
+      });
+  </script>
+</body>
+</html>
