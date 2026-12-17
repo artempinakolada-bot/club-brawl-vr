@@ -1,4 +1,4 @@
-// game.js — Улица с такси, огромный ночной клуб, настоящие 3D-модели, бокс и физика предметов
+// game.js — Улица с такси, большой клуб, компании/пары, шлепки по заду и удары головой об стол
 const THREE = window.THREE;
 import { ClubAudio } from './audio.js';
 import { ClubNPC, preloadHumanModel } from './npc.js';
@@ -25,9 +25,7 @@ class ClubBrawlGame {
   }
 
   async init() {
-    window.logDebug('3. Загрузка 3D-людей и локации...');
     await preloadHumanModel();
-
     this.initScene();
     this.buildStreetAndBigClub();
     this.spawnProps();
@@ -37,7 +35,7 @@ class ClubBrawlGame {
 
     this.clock = new THREE.Clock();
     this.renderer.setAnimationLoop(() => this.loop());
-    window.logDebug('4. Всё готово! Жми ENTER VR.');
+    window.logDebug('Клуб готов! Жми ENTER VR.');
   }
 
   initScene() {
@@ -46,7 +44,6 @@ class ClubBrawlGame {
     this.scene.fog = new THREE.FogExp2(0x090516, 0.028);
 
     this.camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.05, 80);
-    // Игрок стартует на улице прямо у жёлтого такси перед входом в клуб!
     this.rig = new THREE.Group();
     this.rig.position.set(-1.6, 0, 16.5);
     this.rig.add(this.camera);
@@ -82,9 +79,7 @@ class ClubBrawlGame {
     );
     this.camera.add(this.redScreen);
   }
-    // Большой многозонный ночной клуб + ночная улица с жёлтым такси у входа
-  buildStreetAndBigClub() {
-    // Пол клуба (22 x 26 м)
+    buildStreetAndBigClub() {
     const clubFloor = new THREE.Mesh(
       new THREE.PlaneGeometry(22, 26),
       new THREE.MeshStandardMaterial({ color: 0x12101c, roughness: 0.35, metalness: 0.2 })
@@ -92,7 +87,6 @@ class ClubBrawlGame {
     clubFloor.rotation.x = -Math.PI / 2;
     this.scene.add(clubFloor);
 
-    // Огромный светящийся танцпол по центру
     const danceFloor = new THREE.Mesh(
       new THREE.PlaneGeometry(8.5, 8.5),
       new THREE.MeshStandardMaterial({ color: 0x1d1135, emissive: 0x2a0d5c, emissiveIntensity: 0.65, roughness: 0.2 })
@@ -101,7 +95,6 @@ class ClubBrawlGame {
     danceFloor.position.set(0, 0.006, -1.5);
     this.scene.add(danceFloor);
 
-    // Уличный асфальт и тротуар перед входом (z от 13 до 22)
     const street = new THREE.Mesh(
       new THREE.PlaneGeometry(24, 10),
       new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.85 })
@@ -110,10 +103,8 @@ class ClubBrawlGame {
     street.position.set(0, 0, 18);
     this.scene.add(street);
 
-    // Жёлтое такси, на котором приехал игрок
     this.buildTaxiCar(new THREE.Vector3(1.8, 0, 17.5));
 
-    // Стены большого зала + широкий открытый вход (проём по центру z = 13)
     const wallM = new THREE.MeshStandardMaterial({ color: 0x181326, roughness: 0.85 });
     const wall = (w, h, x, y, z, ry) => {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), wallM);
@@ -121,15 +112,13 @@ class ClubBrawlGame {
       m.rotation.y = ry;
       this.scene.add(m);
     };
-    wall(22, 4.8, 0, 2.4, -13, 0);          // Задняя стена за баром
-    wall(26, 4.8, -11, 2.4, 0, Math.PI / 2); // Левая стена
-    wall(26, 4.8, 11, 2.4, 0, -Math.PI / 2); // Правая стена
-    // Передняя стена с широким проходом (2.6 м) на улицу к такси
+    wall(22, 4.8, 0, 2.4, -13, 0);
+    wall(26, 4.8, -11, 2.4, 0, Math.PI / 2);
+    wall(26, 4.8, 11, 2.4, 0, -Math.PI / 2);
     wall(9.7, 4.8, -6.15, 2.4, 13, Math.PI);
     wall(9.7, 4.8, 6.15, 2.4, 13, Math.PI);
     wall(2.6, 2.0, 0, 3.8, 13, Math.PI);
 
-    // Неоновая вывеска над входом в клуб
     const signBoard = new THREE.Mesh(
       new THREE.BoxGeometry(4.4, 0.65, 0.18),
       new THREE.MeshBasicMaterial({ color: 0xff2a85 })
@@ -145,10 +134,7 @@ class ClubBrawlGame {
     ceil.position.y = 4.8;
     this.scene.add(ceil);
 
-    // Длинная барная стойка (7.5 м) в глубине зала
     this.addBox(7.5, 1.12, 1.05, 0, 0.56, -10.2, 0x2a1810);
-
-    // Большая сцена диджея слева
     this.addBox(3.4, 1.15, 1.3, -7.8, 0.575, -9.8, 0x111827);
     this.djDeck = new THREE.Mesh(
       new THREE.BoxGeometry(2.1, 0.14, 0.65),
@@ -157,13 +143,11 @@ class ClubBrawlGame {
     this.djDeck.position.set(-7.8, 1.22, -9.8);
     this.scene.add(this.djDeck);
 
-    // VIP-зона справа (кожаные диваны и столики)
     this.addBox(1.3, 0.85, 1.3, 7.8, 0.425, -4.5, 0x261c33);
     this.addBox(1.3, 0.85, 1.3, 7.8, 0.425, 1.5, 0x261c33);
     this.addBox(0.8, 0.75, 3.2, 9.6, 0.375, -4.5, 0x4c1d95);
     this.addBox(0.8, 0.75, 3.2, 9.6, 0.375, 1.5, 0x4c1d95);
 
-    // Столики слева
     this.addBox(1.3, 0.85, 1.3, -7.8, 0.425, -2.5, 0x261c33);
     this.addBox(1.3, 0.85, 1.3, -7.8, 0.425, 3.2, 0x261c33);
   }
@@ -190,7 +174,6 @@ class ClubBrawlGame {
     );
     taxiSign.position.set(0, 1.64, -0.15);
 
-    // Фары и задние габариты
     [-0.68, 0.68].forEach((x) => {
       const hl = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }));
       hl.position.set(x, 0.68, 2.25);
@@ -199,13 +182,16 @@ class ClubBrawlGame {
       taxi.add(hl, tl);
     });
 
-    // 4 колеса
-    [[-0.98, 1.35], [0.98, 1.35], [-0.98, -1.35], [0.98, -1.35]].forEach(([wx, wz]) => {
+    const addWheel = (wx, wz) => {
       const w = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.24, 14), wheelMat);
       w.rotation.z = Math.PI / 2;
       w.position.set(wx, 0.36, wz);
       taxi.add(w);
-    });
+    };
+    addWheel(-0.98, 1.35);
+    addWheel(0.98, 1.35);
+    addWheel(-0.98, -1.35);
+    addWheel(0.98, -1.35);
 
     taxi.add(chassis, cabin, roof, taxiSign);
     this.scene.add(taxi);
@@ -218,8 +204,8 @@ class ClubBrawlGame {
     this.surfaces.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2, topY: y + h / 2 });
   }
 
+
   spawnProps() {
-    // Бутылки на длинной барной стойке и на столиках в VIP-зоне
     this.makeProp('bottle', -2.8, 1.27, -10.1, 0x14532d);
     this.makeProp('bottle', -1.4, 1.27, -10.2, 0x92400e);
     this.makeProp('bottle', 0.0, 1.27, -10.1, 0x14532d);
@@ -230,7 +216,6 @@ class ClubBrawlGame {
     this.makeProp('bottle', -7.7, 1.0, -2.4, 0x92400e);
     this.makeProp('bottle', -7.8, 1.0, 3.1, 0x14532d);
 
-    // Бокалы
     this.makeProp('glass', -2.1, 1.19, -10.0, 0xbae6fd);
     this.makeProp('glass', -0.6, 1.19, -10.0, 0xbae6fd);
     this.makeProp('glass', 0.8, 1.19, -10.0, 0xbae6fd);
@@ -238,7 +223,6 @@ class ClubBrawlGame {
     this.makeProp('glass', 7.8, 0.92, -4.6, 0xbae6fd);
     this.makeProp('glass', -7.8, 0.92, 3.3, 0xbae6fd);
 
-    // Барные стулья у стойки и у столов (можно брать в руки и кидать!)
     this.makeProp('chair', -2.5, 0.3, -8.9, 0x3f2e3e);
     this.makeProp('chair', -0.8, 0.3, -8.9, 0x3f2e3e);
     this.makeProp('chair', 0.9, 0.3, -8.9, 0x3f2e3e);
@@ -332,7 +316,7 @@ class ClubBrawlGame {
       }
       ctrl.add(handGroup);
 
-      const h = { i, ctrl, mesh: handGroup, fingers, prev: new THREE.Vector3(), vel: new THREE.Vector3(), fist: false, grab: null, cd: 0, gp: null };
+      const h = { i, ctrl, mesh: handGroup, fingers, prev: new THREE.Vector3(), vel: new THREE.Vector3(), fist: false, grab: null, grabbedNpc: null, cd: 0, gp: null };
       ctrl.addEventListener('connected', (e) => { h.gp = e.data.gamepad; });
       ctrl.addEventListener('selectstart', () => {
         h.fist = true;
@@ -343,24 +327,46 @@ class ClubBrawlGame {
         h.fingers.forEach((p) => { p.rotation.x = -0.25; });
       });
       ctrl.addEventListener('squeezestart', () => {
-        if (h.grab) return;
+        if (h.grab || h.grabbedNpc) return;
         const hp = new THREE.Vector3();
         ctrl.getWorldPosition(hp);
+
+        // 1. Попытка схватить предмет
         for (const p of this.props) {
           if (!p.broken && !p.held && p.mesh.position.distanceTo(hp) < 0.48) {
             h.grab = p;
             p.held = h;
             p.vel.set(0, 0, 0);
             this.pulseHaptic(h, 0.4, 60);
-            break;
+            return;
+          }
+        }
+
+        // 2. Попытка схватить человека за голову (чтобы ударить об стол/барную стойку!)
+        for (const n of this.npcs) {
+          if (n.leftClub) continue;
+          const nh = new THREE.Vector3();
+          n.headAnchor.getWorldPosition(nh);
+          if (nh.distanceTo(hp) < 0.36) {
+            h.grabbedNpc = n;
+            n.grabbedByHand = h;
+            n.setMood('scared');
+            n.say('Эй, отпусти башку!', true, 2.0);
+            this.pulseHaptic(h, 0.65, 90);
+            return;
           }
         }
       });
       ctrl.addEventListener('squeezeend', () => {
-        if (!h.grab) return;
-        h.grab.vel.copy(h.vel).multiplyScalar(1.55);
-        h.grab.held = null;
-        h.grab = null;
+        if (h.grab) {
+          h.grab.vel.copy(h.vel).multiplyScalar(1.55);
+          h.grab.held = null;
+          h.grab = null;
+        }
+        if (h.grabbedNpc) {
+          h.grabbedNpc.grabbedByHand = null;
+          h.grabbedNpc = null;
+        }
       });
       this.hands.push(h);
     }
@@ -399,22 +405,23 @@ class ClubBrawlGame {
   }
 
   spawnInitialNpcs() {
-    // 10 посетителей (парни и девушки) по разным зонам большого клуба
-    const spots = [
-      new THREE.Vector3(-2.5, 0, -1.5),
-      new THREE.Vector3(2.4, 0, -2.2),
-      new THREE.Vector3(0.2, 0, -8.2),
-      new THREE.Vector3(-3.2, 0, -8.4),
-      new THREE.Vector3(7.2, 0, -4.0),
-      new THREE.Vector3(7.4, 0, 1.8),
-      new THREE.Vector3(-7.2, 0, -2.0),
-      new THREE.Vector3(-6.8, 0, 3.5),
-      new THREE.Vector3(1.5, 0, 6.5),
-      new THREE.Vector3(-1.8, 0, 8.2)
-    ];
-    for (const pos of spots) {
-      this.npcs.push(new ClubNPC(this.scene, this.audio, pos, this.settings));
-    }
+    // 1. Влюблённая пара общается в VIP-зоне (если шлёпнуть девушку — парень сразу впряжётся!)
+    const boy1 = new ClubNPC(this.scene, this.audio, new THREE.Vector3(6.8, 0, -4.0), { ...this.settings, gender: 'male', activity: 'chat', groupId: 'couple1', spot: new THREE.Vector3(6.8, 0, -4.0) });
+    const girl1 = new ClubNPC(this.scene, this.audio, new THREE.Vector3(7.5, 0, -3.5), { ...this.settings, gender: 'female', activity: 'chat', groupId: 'couple1', partner: boy1, spot: new THREE.Vector3(7.5, 0, -3.5) });
+    boy1.partner = girl1;
+    this.npcs.push(boy1, girl1);
+
+    // 2. Компания из 3 друзей пьют коктейли у барной стойки
+    this.npcs.push(new ClubNPC(this.scene, this.audio, new THREE.Vector3(-2.2, 0, -8.6), { ...this.settings, activity: 'drink', groupId: 'barCrew', spot: new THREE.Vector3(-2.2, 0, -8.6) }));
+    this.npcs.push(new ClubNPC(this.scene, this.audio, new THREE.Vector3(-1.1, 0, -8.8), { ...this.settings, activity: 'drink', groupId: 'barCrew', spot: new THREE.Vector3(-1.1, 0, -8.8) }));
+    this.npcs.push(new ClubNPC(this.scene, this.audio, new THREE.Vector3(0.2, 0, -8.6), { ...this.settings, activity: 'drink', groupId: 'barCrew', spot: new THREE.Vector3(0.2, 0, -8.6) }));
+
+    // 3. Танцующие разными стилями на танцполе и у входа
+    this.npcs.push(new ClubNPC(this.scene, this.audio, new THREE.Vector3(-2.5, 0, -1.5), { ...this.settings, activity: 'dance' }));
+    this.npcs.push(new ClubNPC(this.scene, this.audio, new THREE.Vector3(2.4, 0, -2.2), { ...this.settings, activity: 'dance' }));
+    this.npcs.push(new ClubNPC(this.scene, this.audio, new THREE.Vector3(-6.8, 0, 2.5), { ...this.settings, activity: 'dance' }));
+    this.npcs.push(new ClubNPC(this.scene, this.audio, new THREE.Vector3(2.0, 0, 6.5), { ...this.settings, activity: 'dance' }));
+    this.npcs.push(new ClubNPC(this.scene, this.audio, new THREE.Vector3(-2.0, 0, 7.5), { ...this.settings, activity: 'dance' }));
   }
 
   updateMove(dt, el) {
@@ -451,7 +458,6 @@ class ClubBrawlGame {
       this.rig.rotation.x = this.headKick.x;
     }
 
-    // Границы локации: улица с такси (z до 21.5) + весь огромный клуб (z до -12.3)
     this.rig.position.x = THREE.MathUtils.clamp(this.rig.position.x, -10.3, 10.3);
     this.rig.position.z = THREE.MathUtils.clamp(this.rig.position.z, -12.3, 21.5);
 
@@ -499,6 +505,20 @@ class ClubBrawlGame {
       if (dt > 0) h.vel.subVectors(wp, h.prev).divideScalar(dt);
       h.prev.copy(wp);
 
+      // Если держим человека за голову — проверяем удар его головой об стол или барную стойку!
+      if (h.grabbedNpc) {
+        const nh = new THREE.Vector3();
+        h.grabbedNpc.headAnchor.getWorldPosition(nh);
+        for (const s of this.surfaces) {
+          if (nh.x >= s.minX - 0.25 && nh.x <= s.maxX + 0.25 && nh.z >= s.minZ - 0.25 && nh.z <= s.maxZ + 0.25 && nh.y <= s.topY + 0.25) {
+            h.grabbedNpc.slamAgainstTable(nh);
+            this.pulseHaptic(h, 1.0, 200);
+            h.grabbedNpc = null;
+            break;
+          }
+        }
+      }
+
       if (h.grab && !h.grab.broken) {
         h.grab.mesh.position.copy(wp); h.grab.mesh.quaternion.copy(wq);
         if (h.grab.sipCd > 0) h.grab.sipCd -= dt;
@@ -508,25 +528,28 @@ class ClubBrawlGame {
       }
 
       const spd = h.vel.length();
-      if (spd > 1.6 && h.cd <= 0) {
+      if (spd > 1.55 && h.cd <= 0) {
         if (!this.audio.djBroken && wp.distanceTo(this.djDeck.position) < 0.95) {
           this.audio.djBroken = true; this.audio.playGlassShatter(); this.djDeck.material.emissive.setHex(0);
           this.pulseHaptic(h, 1.0, 180); h.cd = 0.5; continue;
         }
+        // Теперь можно бить всех, даже тех, кто уже уходит к выходу!
         for (const n of this.npcs) {
-          if (n.leftClub || n.state === 'leave') continue;
+          if (n.leftClub) continue;
           const nh = new THREE.Vector3();
           n.headAnchor.getWorldPosition(nh);
           const bodyCenter = n.state === 'knocked'
             ? n.root.position.clone().add(new THREE.Vector3(0, 0.25, 0))
-            : n.root.position.clone().add(new THREE.Vector3(0, 1.15, 0));
+            : n.root.position.clone().add(new THREE.Vector3(0, 1.18, 0));
+          const buttCenter = n.root.position.clone().add(new THREE.Vector3(0, 0.85, 0));
 
           const hitH = wp.distanceTo(nh) < 0.38;
-          const hitB = wp.distanceTo(bodyCenter) < 0.45;
-          if (hitH || hitB) {
-            h.cd = 0.34;
-            const slap = !h.fist && !h.grab;
+          const hitB = wp.distanceTo(bodyCenter) < 0.42;
+          const slap = !h.fist && !h.grab;
+          const hitButt = slap && n.state !== 'knocked' && !hitH && wp.distanceTo(buttCenter) < 0.36;
 
+          if (hitH || hitB || hitButt) {
+            h.cd = 0.34;
             let punchType = 'jab';
             if (slap) punchType = 'slap';
             else if (h.vel.y > 1.35) punchType = 'uppercut';
@@ -542,12 +565,15 @@ class ClubBrawlGame {
             if (h.grab && h.grab.fragile && spd > 2.2) {
               h.grab.broken = true; h.grab.mesh.visible = false; this.audio.playGlassShatter(); h.grab = null;
             }
+            const localHit = n.headGroup.worldToLocal(wp.clone());
             n.takeHit({
               damage: dmg,
               isHeadshot: hitH,
               isSlap: slap,
+              isButtSlap: hitButt,
               punchType,
               attacker: 'player',
+              hitLocalPoint: localHit,
               hitDirection: h.vel.clone().normalize(),
               allNpcs: this.npcs
             });
@@ -557,7 +583,6 @@ class ClubBrawlGame {
       }
     }
 
-    // Физика брошенных предметов (бутылки, бокалы, стулья) — реально сбивают с ног и бьют лежачих!
     for (const p of this.props) {
       if (p.broken || p.held) continue;
       let gy = p.halfH;
@@ -581,7 +606,7 @@ class ClubBrawlGame {
 
       if (p.vel.length() > 2.2) {
         for (const n of this.npcs) {
-          if (n.leftClub || n.state === 'leave') continue;
+          if (n.leftClub) continue;
           const nh = new THREE.Vector3();
           n.headAnchor.getWorldPosition(nh);
           const bodyCenter = n.root.position.clone().add(new THREE.Vector3(0, n.state === 'knocked' ? 0.25 : 1.1, 0));
@@ -637,10 +662,10 @@ class ClubBrawlGame {
       });
     }
 
-    // Новые посетители заходят со стороны улицы (от такси через вход в клуб)
+    // Новые компании или посетители заходят со стороны улицы
     if (inClubCount < 10) {
       this.spawnTimer += dt;
-      if (this.spawnTimer > 3.8) {
+      if (this.spawnTimer > 4.2) {
         this.spawnTimer = 0;
         const newcomer = new ClubNPC(this.scene, this.audio, new THREE.Vector3((Math.random() - 0.5) * 1.4, 0, 12.2), this.settings);
         newcomer.say('О, какая движуха в клубе!');
