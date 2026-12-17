@@ -1,48 +1,24 @@
-// npc.js — Настоящая скелетная 3D-модель (GLB SkinnedMesh), кости шеи/позвоночника, моргание, травмы и боксёрский ИИ
+// npc.js — Живые лица с гримасами, компании/пары, разные танцы, коктейли, шлепки и захват за голову
 const THREE = window.THREE;
 
 const MALE_NAMES = ['Артур', 'Димон', 'Макс', 'Серый', 'Колян', 'Влад', 'Руслан', 'Жека', 'Тимур'];
 const FEMALE_NAMES = ['Алина', 'Кристина', 'Вика', 'Даша', 'Настя', 'Лера', 'Катя', 'Юля'];
 
 const ARCHETYPES = [
-  { type: 'boxer', hp: 155, power: 1.35, speed: 2.5, skill: 0.8, scale: 1.04, pitch: 0.85 },
-  { type: 'bouncer', hp: 185, power: 1.55, speed: 2.15, skill: 0.6, scale: 1.12, pitch: 0.75 },
-  { type: 'hothead', hp: 115, power: 1.2, speed: 2.65, skill: 0.5, scale: 1.01, pitch: 0.95 },
-  { type: 'drunk', hp: 100, power: 0.95, speed: 1.85, skill: 0.25, scale: 1.0, pitch: 1.05 },
-  { type: 'coward', hp: 85, power: 0.8, speed: 2.9, skill: 0.3, scale: 0.97, pitch: 1.15 }
+  { type: 'boxer', hp: 160, power: 1.35, speed: 2.5, skill: 0.8, scale: 1.05, pitch: 0.85 },
+  { type: 'bouncer', hp: 190, power: 1.55, speed: 2.15, skill: 0.6, scale: 1.13, pitch: 0.75 },
+  { type: 'hothead', hp: 120, power: 1.2, speed: 2.65, skill: 0.5, scale: 1.02, pitch: 0.95 },
+  { type: 'drunk', hp: 105, power: 0.95, speed: 1.85, skill: 0.25, scale: 1.0, pitch: 1.05 },
+  { type: 'coward', hp: 90, power: 0.8, speed: 2.9, skill: 0.3, scale: 0.97, pitch: 1.15 }
 ];
 
-const SKIN_TONES = [0xf3c6a5, 0xe4ae84, 0xd19464, 0xf8d8be, 0xc2814e];
+const SKIN_TONES = ['#f3c6a5', '#e4ae84', '#d19464', '#f8d8be', '#c2814e'];
 const HAIR_COLORS = [0x1a120b, 0x3b2314, 0x7c4a21, 0xd4a359, 0x111115, 0x6b1d2f];
-const MALE_OUTFITS = [0x18181b, 0x7f1d1d, 0x14532d, 0x1e3a8a, 0x78350f, 0x312e81];
-const FEMALE_OUTFITS = [0xbe185d, 0x991b1b, 0x6b21a8, 0x0f766e, 0xd97706, 0x831843];
-
-// Кэш загруженной 3D-модели человека со скелетом (загружается 1 раз для всех NPC)
-let cachedHumanGltf = null;
-let humanLoadPromise = null;
+const MALE_TOPS = [0x18181b, 0x7f1d1d, 0x14532d, 0x1e3a8a, 0x78350f, 0x312e81];
+const FEMALE_TOPS = [0xbe185d, 0x991b1b, 0x6b21a8, 0x0f766e, 0xd97706, 0x831843];
 
 export function preloadHumanModel() {
-  if (cachedHumanGltf) return Promise.resolve(cachedHumanGltf);
-  if (humanLoadPromise) return humanLoadPromise;
-
-  const modelUrl = 'https://threejs.' + 'org/examples/models/gltf/Xbot.glb';
-  const loader = new window.GLTFLoader();
-  humanLoadPromise = new Promise((resolve) => {
-    loader.load(
-      modelUrl,
-      (gltf) => {
-        cachedHumanGltf = gltf;
-        window.logDebug('3D-модель человека (SkinnedMesh) загружена!');
-        resolve(gltf);
-      },
-      undefined,
-      (err) => {
-        window.logDebug('Резервная загрузка модели: ' + err.message);
-        resolve(null);
-      }
-    );
-  });
-  return humanLoadPromise;
+  return Promise.resolve(true);
 }
 
 export class ClubNPC {
@@ -53,7 +29,7 @@ export class ClubNPC {
     this.chaosMode = options.chaosMode || 'high';
     this.bounds = options.bounds || { minX: -10.5, maxX: 10.5, minZ: -12.5, maxZ: 12.5 };
 
-    this.gender = Math.random() < 0.38 ? 'female' : 'male';
+    this.gender = options.gender || (Math.random() < 0.42 ? 'female' : 'male');
     const isFem = this.gender === 'female';
 
     const arch = ARCHETYPES.at(Math.floor(Math.random() * ARCHETYPES.length));
@@ -62,20 +38,28 @@ export class ClubNPC {
       : MALE_NAMES.at(Math.floor(Math.random() * MALE_NAMES.length));
 
     this.archetype = arch;
-    this.maxHp = isFem ? 85 : arch.hp;
+    this.maxHp = isFem ? 90 : arch.hp;
     this.hp = this.maxHp;
-    this.power = isFem ? 0.65 : arch.power;
+    this.power = isFem ? 0.68 : arch.power;
     this.baseSpeed = isFem ? 2.55 : arch.speed;
     this.skill = isFem ? 0.35 : arch.skill;
     this.pitch = isFem ? 1.38 : arch.pitch;
-    this.skinHex = SKIN_TONES.at(Math.floor(Math.random() * SKIN_TONES.length));
+    this.skinColor = SKIN_TONES.at(Math.floor(Math.random() * SKIN_TONES.length));
     this.hairColor = HAIR_COLORS.at(Math.floor(Math.random() * HAIR_COLORS.length));
-    this.outfitHex = isFem
-      ? FEMALE_OUTFITS.at(Math.floor(Math.random() * FEMALE_OUTFITS.length))
-      : MALE_OUTFITS.at(Math.floor(Math.random() * MALE_OUTFITS.length));
+    this.topColor = isFem
+      ? FEMALE_TOPS.at(Math.floor(Math.random() * FEMALE_TOPS.length))
+      : MALE_TOPS.at(Math.floor(Math.random() * MALE_TOPS.length));
     this.hairStyle = Math.floor(Math.random() * 4);
 
-    this.state = 'wander';
+    // Занятие в клубе: dance (танцует), drink (пьёт коктейль), chat (болтает в компании)
+    this.activity = options.activity || ['dance', 'drink', 'chat'].at(Math.floor(Math.random() * 3));
+    this.danceStyle = Math.floor(Math.random() * 4); // 4 разных стиля танца
+    this.groupId = options.groupId || null; // ID компании или пары
+    this.partner = options.partner || null; // Парень/девушка в паре
+
+    // Настроение для гримас: happy, chill, angry, scared, pain
+    this.mood = this.activity === 'dance' ? 'happy' : 'chill';
+    this.state = 'wander'; // wander, fight, flee, knocked, leave, ally, grabbed
     this.target = null;
     this.isAlly = false;
     this.allyTimer = 0;
@@ -87,65 +71,154 @@ export class ClubNPC {
     this.attackCooldown = 0.5 + Math.random() * 0.6;
     this.dodgeTimer = 0;
     this.dodgeDir = 1;
+    this.grabbedByHand = null; // Захвачен игроком за голову!
+    this.tableHitCooldown = 0;
 
     this.neckRot = new THREE.Vector3();
     this.neckVel = new THREE.Vector3();
     this.spineRot = new THREE.Vector3();
     this.spineVel = new THREE.Vector3();
 
-    this.blinkTimer = 1.5 + Math.random() * 3.0;
+    this.blinkTimer = 1.2 + Math.random() * 2.5;
     this.blinkAmount = 0;
     this.mouthOpen = 0;
     this.mouthTimer = 0;
+    this.sipTimer = 2 + Math.random() * 4;
 
     this.noseBleedLevel = 0;
     this.bruises = new Array();
     this.animPhase = Math.random() * Math.PI * 2;
     this.velocity = new THREE.Vector3();
-    this.bones = {};
 
-    this.wanderTarget = this.pickRandomClubSpot();
-    this.wanderWait = Math.random() * 2;
+    this.wanderTarget = options.spot || this.pickActivitySpot();
+    this.wanderWait = 3 + Math.random() * 5;
 
     this.root = new THREE.Group();
     this.root.position.copy(position);
-    this.root.scale.setScalar(isFem ? 0.94 : arch.scale);
+    this.root.scale.setScalar(isFem ? 0.93 : arch.scale);
     this.scene.add(this.root);
 
-    this.initFaceOverlayCanvas();
-    this.buildSkinnedCharacter();
+    this.initFaceCanvas();
+    this.buildDetailedHuman();
     this.createSpeechBubble();
   }
 
-  pickRandomClubSpot() {
-    const spots = [
-      new THREE.Vector3(-3.5 + Math.random() * 7, 0, -2 + Math.random() * 5),
-      new THREE.Vector3(-4 + Math.random() * 8, 0, -8.5 + Math.random() * 1.5),
-      new THREE.Vector3(6.5 + Math.random() * 3, 0, -4 + Math.random() * 6),
-      new THREE.Vector3(-7.5 + Math.random() * 3, 0, -3 + Math.random() * 6),
-      new THREE.Vector3(-2 + Math.random() * 4, 0, 5 + Math.random() * 3)
-    ];
-    return spots.at(Math.floor(Math.random() * spots.length));
+  pickActivitySpot() {
+    if (this.activity === 'drink') {
+      return new THREE.Vector3(-3.2 + Math.random() * 6.4, 0, -9.1 + Math.random() * 0.6);
+    }
+    if (this.activity === 'chat') {
+      return Math.random() < 0.5
+        ? new THREE.Vector3(6.5 + Math.random() * 2.2, 0, -4.5 + Math.random() * 5.5)
+        : new THREE.Vector3(-6.5 - Math.random() * 2.2, 0, -2.5 + Math.random() * 5.5);
+    }
+    return new THREE.Vector3(-3.8 + Math.random() * 7.6, 0, -4.5 + Math.random() * 5.5);
   }
-    initFaceOverlayCanvas() {
+
+  setMood(newMood) {
+    if (this.mood !== newMood) {
+      this.mood = newMood;
+      this.redrawFace();
+    }
+  }
+
+  initFaceCanvas() {
     this.faceCanvas = document.createElement('canvas');
-    this.faceCanvas.width = 256;
-    this.faceCanvas.height = 256;
+    this.faceCanvas.width = 512;
+    this.faceCanvas.height = 512;
     this.faceCtx = this.faceCanvas.getContext('2d');
     this.faceTex = new THREE.CanvasTexture(this.faceCanvas);
     this.faceTex.colorSpace = THREE.SRGBColorSpace;
-    this.redrawInjuries();
+    this.redrawFace();
   }
 
-  redrawInjuries() {
+  // Живая мимика и гримасы в зависимости от настроения (улыбка, злость, испуг, боль) + синяки и кровь
+  redrawFace() {
     const ctx = this.faceCtx;
-    ctx.clearRect(0, 0, 256, 256);
+    const w = 512, h = 512;
+    const isFem = this.gender === 'female';
 
+    ctx.fillStyle = this.skinColor;
+    ctx.fillRect(0, 0, w, h);
+
+    // Светотень скул, носа и подбородка
+    const grad = ctx.createRadialGradient(w * 0.5, h * 0.48, 55, w * 0.5, h * 0.5, 255);
+    grad.addColorStop(0, 'rgba(255,235,220,0.16)');
+    grad.addColorStop(1, 'rgba(60,25,14,0.34)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    if (isFem) {
+      ctx.fillStyle = 'rgba(235, 90, 120, 0.22)';
+      ctx.beginPath();
+      ctx.arc(172, 275, 36, 0, Math.PI * 2);
+      ctx.arc(340, 275, 36, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (this.archetype.type === 'bouncer' || this.archetype.type === 'boxer') {
+      ctx.fillStyle = 'rgba(24, 16, 12, 0.24)';
+      ctx.beginPath();
+      ctx.ellipse(256, 368, 92, 72, 0, 0, Math.PI);
+      ctx.fill();
+    }
+
+    // Брови меняют форму от настроения!
+    ctx.strokeStyle = isFem ? '#2c1a12' : '#1b110b';
+    ctx.lineWidth = isFem ? 9 : 15;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    if (this.mood === 'angry') {
+      // Злой прищур: брови сведены к переносице
+      ctx.moveTo(150, 182);
+      ctx.lineTo(226, 212);
+      ctx.moveTo(362, 182);
+      ctx.lineTo(286, 212);
+    } else if (this.mood === 'scared' || this.mood === 'pain') {
+      // Испуг / боль: домиком вверх
+      ctx.moveTo(152, 206);
+      ctx.lineTo(224, 182);
+      ctx.moveTo(360, 206);
+      ctx.lineTo(288, 182);
+    } else {
+      // Спокойное / весёлое настроение
+      ctx.moveTo(154, 194);
+      ctx.quadraticCurveTo(188, 180, 224, 192);
+      ctx.moveTo(358, 194);
+      ctx.quadraticCurveTo(324, 180, 288, 192);
+    }
+    ctx.stroke();
+
+    // Гримаса рта на текстуре (улыбка, злой оскал, крик боли)
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = isFem ? '#be123c' : '#7f2d2d';
+    ctx.fillStyle = isFem ? '#e11d48' : '#9e4747';
+    ctx.beginPath();
+    if (this.mood === 'happy') {
+      ctx.arc(256, 338, 34, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+    } else if (this.mood === 'angry') {
+      // Злой оскал с зубами
+      ctx.fillStyle = '#3f0d12';
+      ctx.roundRect(216, 342, 80, 22, 8);
+      ctx.fill();
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(222, 345, 68, 7);
+    } else if (this.mood === 'pain' || this.mood === 'scared') {
+      ctx.fillStyle = '#3b0712';
+      ctx.ellipse(256, 354, 24, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.moveTo(226, 352);
+      ctx.quadraticCurveTo(256, 358, 286, 352);
+      ctx.stroke();
+    }
+
+    // Травмы: гематомы и кровь из носа
     if (this.goreEnabled) {
       for (const b of this.bruises) {
-        const bg = ctx.createRadialGradient(b.x, b.y, 2, b.x, b.y, b.r);
-        bg.addColorStop(0, 'rgba(42, 10, 58, 0.88)');
-        bg.addColorStop(0.55, 'rgba(115, 22, 65, 0.58)');
+        const bg = ctx.createRadialGradient(b.x, b.y, 4, b.x, b.y, b.r);
+        bg.addColorStop(0, 'rgba(36, 10, 52, 0.9)');
+        bg.addColorStop(0.55, 'rgba(98, 20, 62, 0.6)');
+        bg.addColorStop(0.85, 'rgba(130, 95, 30, 0.25)');
         bg.addColorStop(1, 'rgba(0, 0, 0, 0)');
         ctx.fillStyle = bg;
         ctx.beginPath();
@@ -155,17 +228,16 @@ export class ClubNPC {
 
       if (this.noseBleedLevel > 0) {
         ctx.strokeStyle = 'rgba(175, 8, 8, 0.95)';
-        ctx.lineWidth = 3 + this.noseBleedLevel * 3;
+        ctx.lineWidth = 5 + this.noseBleedLevel * 3;
         ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.moveTo(122, 148);
-        ctx.quadraticCurveTo(120, 168, 123, 182 + this.noseBleedLevel * 22);
+        ctx.moveTo(244, 294);
+        ctx.quadraticCurveTo(241, 325, 245, 348 + this.noseBleedLevel * 35);
         ctx.stroke();
-
         if (this.noseBleedLevel > 0.35) {
           ctx.beginPath();
-          ctx.moveTo(134, 148);
-          ctx.quadraticCurveTo(136, 170, 133, 186 + this.noseBleedLevel * 26);
+          ctx.moveTo(268, 294);
+          ctx.quadraticCurveTo(272, 330, 266, 358 + this.noseBleedLevel * 45);
           ctx.stroke();
         }
       }
@@ -173,129 +245,193 @@ export class ClubNPC {
     this.faceTex.needsUpdate = true;
   }
 
-  // Сборка персонажа на основе настоящей скелетной 3D-модели (SkinnedMesh)
-  buildSkinnedCharacter() {
+  buildDetailedHuman() {
     const isFem = this.gender === 'female';
-    this.headAnchor = new THREE.Group();
-    this.headAnchor.position.set(0, 1.58, 0);
-    this.root.add(this.headAnchor);
-
-    if (cachedHumanGltf && window.SkeletonUtils) {
-      const model = window.SkeletonUtils.clone(cachedHumanGltf.scene);
-      model.scale.set(isFem ? 0.92 : 1.03, 1.0, isFem ? 0.92 : 1.04);
-      this.root.add(model);
-
-      // Красим одежду и кожу модели индивидуально для каждого персонажа
-      const outfitMat = new THREE.MeshStandardMaterial({ color: this.outfitHex, roughness: 0.62, metalness: 0.08 });
-      const skinMat = new THREE.MeshStandardMaterial({ color: this.skinHex, roughness: 0.52 });
-
-      model.traverse((obj) => {
-        if (obj.isMesh) {
-          const n = obj.name.toLowerCase();
-          if (n.includes('joint') || n.includes('surface')) {
-            obj.material = n.includes('joint') ? skinMat : outfitMat;
-          } else {
-            obj.material = outfitMat;
-          }
-        }
-        if (obj.isBone) {
-          this.bones[obj.name] = obj;
-        }
-      });
-
-      // Находим ключевые кости скелета Mixamo
-      this.bHips = this.bones['mixamorigHips'];
-      this.bSpine = this.bones['mixamorigSpine1'] || this.bones['mixamorigSpine'];
-      this.bNeck = this.bones['mixamorigNeck'];
-      this.bHead = this.bones['mixamorigHead'];
-      this.bLArm = this.bones['mixamorigLeftArm'];
-      this.bLForeArm = this.bones['mixamorigLeftForeArm'];
-      this.bRArm = this.bones['mixamorigRightArm'];
-      this.bRForeArm = this.bones['mixamorigRightForeArm'];
-      this.bLUpLeg = this.bones['mixamorigLeftUpLeg'];
-      this.bLLeg = this.bones['mixamorigLeftLeg'];
-      this.bRUpLeg = this.bones['mixamorigRightUpLeg'];
-      this.bRLeg = this.bones['mixamorigRightLeg'];
-
-      if (this.bHead) {
-        this.bHead.add(this.headAnchor);
-        this.headAnchor.position.set(0, 0.09, 0);
-      }
-    }
-
-    // Прикрепляем к кости головы живые черты лица (глаза, веки для моргания, рот, причёску и слой синяков)
-    this.attachFaceFeatures(isFem);
-  }
-
-  attachFaceFeatures(isFem) {
-    const skinMat = new THREE.MeshStandardMaterial({ color: this.skinHex, roughness: 0.52 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: this.skinColor, roughness: 0.54 });
+    const faceMat = new THREE.MeshStandardMaterial({ map: this.faceTex, roughness: 0.52 });
+    const topMat = new THREE.MeshStandardMaterial({ color: this.topColor, roughness: 0.72 });
+    const bottomMat = new THREE.MeshStandardMaterial({ color: isFem ? 0x1e293b : 0x111827, roughness: 0.82 });
+    const shoeMat = new THREE.MeshStandardMaterial({ color: isFem ? 0xf8fafc : 0xd1d5db, roughness: 0.45 });
     const hairMat = new THREE.MeshStandardMaterial({ color: this.hairColor, roughness: 0.82 });
 
-    // Прозрачная маска травм поверх лица 3D-модели
-    const injuryMask = new THREE.Mesh(
-      new THREE.SphereGeometry(0.118, 20, 20, -Math.PI * 0.42, Math.PI * 0.84, 0.25, Math.PI * 0.65),
-      new THREE.MeshBasicMaterial({ map: this.faceTex, transparent: true, depthWrite: false })
-    );
-    injuryMask.rotation.y = Math.PI / 2;
-    injuryMask.position.set(0, 0.02, 0.01);
-    this.headAnchor.add(injuryMask);
+    this.pelvis = new THREE.Group();
+    this.pelvis.position.set(0, 0.95, 0);
+    this.root.add(this.pelvis);
 
-    // 3D-глаза со зрачками и подвижными веками
+    const hipMesh = new THREE.Mesh(new THREE.CapsuleGeometry(isFem ? 0.148 : 0.14, isFem ? 0.165 : 0.13, 8, 16), bottomMat);
+    hipMesh.rotation.z = Math.PI / 2;
+    this.pelvis.add(hipMesh);
+
+    this.leftLeg = this.createLimb(bottomMat, shoeMat, isFem ? -0.1 : -0.11, isFem);
+    this.rightLeg = this.createLimb(bottomMat, shoeMat, isFem ? 0.1 : 0.11, isFem);
+    this.pelvis.add(this.leftLeg.hip, this.rightLeg.hip);
+
+    this.spine = new THREE.Group();
+    this.spine.position.set(0, 0.06, 0);
+    this.pelvis.add(this.spine);
+
+    const chest = new THREE.Mesh(new THREE.CapsuleGeometry(isFem ? 0.152 : 0.19, 0.34, 10, 18), topMat);
+    chest.position.y = 0.25;
+    chest.scale.set(isFem ? 1.02 : 1.18, 1, isFem ? 0.74 : 0.8);
+    this.spine.add(chest);
+
+    if (isFem) {
+      [-1, 1].forEach((s) => {
+        const bust = new THREE.Mesh(new THREE.SphereGeometry(0.078, 14, 14), topMat);
+        bust.position.set(s * 0.068, 0.31, 0.105);
+        this.spine.add(bust);
+      });
+    }
+
+    this.neckGroup = new THREE.Group();
+    this.neckGroup.position.set(0, 0.5, 0);
+    this.spine.add(this.neckGroup);
+
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(isFem ? 0.052 : 0.066, isFem ? 0.062 : 0.078, 0.12, 14), skinMat);
+    neck.position.y = 0.05;
+    this.neckGroup.add(neck);
+
+    this.headGroup = new THREE.Group();
+    this.headGroup.position.set(0, 0.11, 0);
+    this.neckGroup.add(this.headGroup);
+    this.headAnchor = this.headGroup;
+
+    const skull = new THREE.Mesh(new THREE.SphereGeometry(0.132, 24, 24), faceMat);
+    skull.position.set(0, 0.14, 0);
+    skull.scale.set(isFem ? 0.88 : 0.93, 1.06, 0.98);
+    skull.rotation.y = -Math.PI / 2;
+    this.headGroup.add(skull);
+
+    this.jawGroup = new THREE.Group();
+    this.jawGroup.position.set(0, 0.09, 0.02);
+    this.headGroup.add(this.jawGroup);
+
+    const chin = new THREE.Mesh(new THREE.SphereGeometry(0.072, 14, 14), skinMat);
+    chin.scale.set(isFem ? 0.85 : 1.0, 0.85, 1.15);
+    chin.position.set(0, -0.025, 0.045);
+    this.jawGroup.add(chin);
+
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(isFem ? 0.018 : 0.024, 0.05, 10), skinMat);
+    nose.position.set(0, 0.135, 0.132);
+    nose.rotation.x = 0.35;
+    this.headGroup.add(nose);
+
     this.eyelids = new Array();
     [-1, 1].forEach((side) => {
-      const eye = new THREE.Mesh(
-        new THREE.SphereGeometry(0.017, 10, 10),
+      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 10), skinMat);
+      ear.scale.set(0.45, 1.1, 0.8);
+      ear.position.set(side * 0.12, 0.14, 0);
+      this.headGroup.add(ear);
+
+      const eyeWhite = new THREE.Mesh(
+        new THREE.SphereGeometry(0.021, 12, 12),
         new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.15 })
       );
-      eye.position.set(side * 0.036, 0.042, 0.102);
+      eyeWhite.position.set(side * 0.042, 0.165, 0.11);
 
       const pupil = new THREE.Mesh(
-        new THREE.SphereGeometry(0.009, 8, 8),
+        new THREE.SphereGeometry(0.011, 10, 10),
         new THREE.MeshBasicMaterial({ color: 0x111827 })
       );
-      pupil.position.z = 0.011;
-      eye.add(pupil);
+      pupil.position.set(0, 0, 0.014);
+      eyeWhite.add(pupil);
 
-      const lid = new THREE.Mesh(
-        new THREE.SphereGeometry(0.0185, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.55),
+      const eyelid = new THREE.Mesh(
+        new THREE.SphereGeometry(0.0225, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.55),
         skinMat
       );
-      lid.rotation.x = -Math.PI * 0.45;
-      eye.add(lid);
-      this.eyelids.push(lid);
+      eyelid.rotation.x = -Math.PI * 0.45;
+      eyeWhite.add(eyelid);
+      this.eyelids.push(eyelid);
 
-      this.headAnchor.add(eye);
+      this.headGroup.add(eyeWhite);
     });
 
-    // Подвижный рот (открывается при крике и получении ударов)
-    this.mouthMesh = new THREE.Mesh(
-      new THREE.SphereGeometry(0.018, 10, 8),
-      new THREE.MeshBasicMaterial({ color: 0x3b0712 })
-    );
-    this.mouthMesh.scale.set(1.2, 0.2, 0.6);
-    this.mouthMesh.position.set(0, -0.028, 0.104);
-    this.headAnchor.add(this.mouthMesh);
+    this.buildHair(hairMat, isFem);
 
-    // Разнообразные 3D-причёски для девушек и парней
+    const shoulderX = isFem ? 0.205 : 0.255;
+    this.leftArm = this.createArm(topMat, skinMat, -shoulderX, isFem);
+    this.rightArm = this.createArm(topMat, skinMat, shoulderX, isFem);
+    this.spine.add(this.leftArm.shoulder, this.rightArm.shoulder);
+
+    // Если человек пьёт коктейль — даём ему бокал в правую руку!
+    if (this.activity === 'drink') {
+      const cocktail = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.036, 0.026, 0.11, 12),
+        new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.75 })
+      );
+      cocktail.position.set(0, -0.32, 0.04);
+      this.rightArm.elbow.add(cocktail);
+      this.cocktailMesh = cocktail;
+    }
+  }
+
+  buildHair(hairMat, isFem) {
     if (isFem) {
-      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.122, 16, 14, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
-      cap.position.set(0, 0.035, -0.008);
-      this.headAnchor.add(cap);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.138, 18, 16, 0, Math.PI * 2, 0, Math.PI * 0.6), hairMat);
+      cap.position.set(0, 0.15, -0.01);
+      this.headGroup.add(cap);
       if (this.hairStyle % 2 === 0) {
-        const longHair = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 0.3, 12), hairMat);
-        longHair.position.set(0, -0.09, -0.04);
-        this.headAnchor.add(longHair);
+        const backHair = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.155, 0.34, 14), hairMat);
+        backHair.position.set(0, 0.01, -0.045);
+        this.headGroup.add(backHair);
       } else {
-        const tail = new THREE.Mesh(new THREE.ConeGeometry(0.048, 0.25, 10), hairMat);
-        tail.position.set(0, 0.03, -0.14);
-        tail.rotation.x = -2.3;
-        this.headAnchor.add(tail);
+        const ponytail = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.28, 12), hairMat);
+        ponytail.position.set(0, 0.14, -0.16);
+        ponytail.rotation.x = -2.4;
+        this.headGroup.add(ponytail);
       }
     } else if (this.hairStyle !== 3) {
-      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.121, 16, 14, 0, Math.PI * 2, 0, Math.PI * 0.54), hairMat);
-      cap.position.set(0, 0.035, -0.008);
-      this.headAnchor.add(cap);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.138, 18, 16, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat);
+      cap.position.set(0, 0.15, -0.01);
+      this.headGroup.add(cap);
     }
+  }
+
+  createLimb(pantsMat, shoeMat, offsetX, isFem) {
+    const hip = new THREE.Group();
+    hip.position.set(offsetX, -0.04, 0);
+    const r = isFem ? 0.062 : 0.075;
+    const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(r, 0.34, 8, 12), pantsMat);
+    thigh.position.y = -0.2;
+    hip.add(thigh);
+
+    const knee = new THREE.Group();
+    knee.position.y = -0.42;
+    hip.add(knee);
+
+    const shin = new THREE.Mesh(new THREE.CapsuleGeometry(r * 0.82, 0.34, 8, 12), pantsMat);
+    shin.position.y = -0.2;
+    knee.add(shin);
+
+    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.065, 0.21), shoeMat);
+    shoe.position.set(0, -0.41, 0.04);
+    knee.add(shoe);
+
+    return { hip, knee };
+  }
+
+  createArm(shirtMat, skinMat, offsetX, isFem) {
+    const shoulder = new THREE.Group();
+    shoulder.position.set(offsetX, 0.43, 0);
+    const r = isFem ? 0.044 : 0.056;
+    const upperArm = new THREE.Mesh(new THREE.CapsuleGeometry(r, 0.22, 8, 12), shirtMat);
+    upperArm.position.y = -0.13;
+    shoulder.add(upperArm);
+
+    const elbow = new THREE.Group();
+    elbow.position.y = -0.27;
+    shoulder.add(elbow);
+
+    const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(r * 0.86, 0.22, 8, 12), skinMat);
+    forearm.position.y = -0.13;
+    elbow.add(forearm);
+
+    const fist = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.09, 0.092), skinMat);
+    fist.position.set(0, -0.27, 0.01);
+    elbow.add(fist);
+
+    return { shoulder, elbow, fist };
   }
 
   createSpeechBubble() {
@@ -308,7 +444,7 @@ export class ClubNPC {
     const mat = new THREE.SpriteMaterial({ map: this.bubbleTex, transparent: true });
     this.bubbleSprite = new THREE.Sprite(mat);
     this.bubbleSprite.position.set(0, 2.08, 0);
-    this.bubbleSprite.scale.set(1.5, 0.38, 1);
+    this.bubbleSprite.scale.set(1.55, 0.38, 1);
     this.bubbleSprite.visible = false;
     this.root.add(this.bubbleSprite);
     this.bubbleHideTimer = 0;
@@ -338,19 +474,81 @@ export class ClubNPC {
     this.audio.speak(text, this.pitch, isPain);
   }
 
-  // Реакция на каждый удар: пружина на кости шеи и позвоночника, добивание лежачих и защита девушек
-  takeHit({ damage, isHeadshot, isSlap, punchType = 'jab', attacker, hitDirection, allNpcs }) {
-    if (this.state === 'leave') return;
+  // Реакция на шлепок по заду!
+  onButtSlap(allNpcs) {
+    if (this.state === 'knocked') return;
+    this.spineVel.x = -12;
+    this.neckVel.x = 10;
+    this.mouthTimer = 0.8;
 
-    // Добивание лежачего на полу!
+    // Если девушку в компании с парнем шлёпнули по заду — её парень сразу начинает жёстко бычить!
+    if (this.gender === 'female' && this.partner && !this.partner.leftClub && this.partner.state !== 'knocked') {
+      this.setMood('scared');
+      this.say('Ой! Лёша, он меня по заду шлёпнул!', true);
+      this.partner.setMood('angry');
+      this.partner.isAlly = false;
+      this.partner.state = 'fight';
+      this.partner.target = 'player';
+      this.partner.say('Ты чё мою девушку лапаешь?! Щас ляжешь!');
+      return;
+    }
+
+    if (this.gender === 'female') {
+      if (Math.random() < 0.55) {
+        this.setMood('angry');
+        this.state = 'fight';
+        this.target = 'player';
+        this.say('Нахал! Щас по роже получишь!', true);
+      } else {
+        this.setMood('scared');
+        this.state = 'leave';
+        this.say('Фу, извращенец! Я ухожу!', true);
+      }
+    } else {
+      // Парень может возмутиться и полезть в драку или растеряться
+      this.setMood('angry');
+      this.state = 'fight';
+      this.target = 'player';
+      this.say('Ты чё берега попутал?! За такое бьют!');
+    }
+  }
+
+  // Удар головой об стол или барную стойку, когда игрок держит NPC за голову
+  slamAgainstTable(tablePos) {
+    this.neckVel.x = 22;
+    this.spineVel.x = 16;
+    this.bruises.push({ x: 256, y: 145, r: 48 });
+    this.noseBleedLevel = Math.min(1.0, this.noseBleedLevel + 0.45);
+    this.setMood('pain');
+    this.audio.playPunch('uppercut', 1.0);
+    this.say('ААА! Башкой об стол!!', true, 2.5);
+    this.hp -= 45;
+    this.grabbedByHand = null;
+    this.knockDown(true);
+  }
+
+  // Реакция на удары (включая уходящих к выходу и лежачих!)
+  takeHit({ damage, isHeadshot, isSlap, isButtSlap, punchType = 'jab', attacker, hitLocalPoint, hitDirection, allNpcs }) {
+    if (isButtSlap && attacker === 'player') {
+      this.onButtSlap(allNpcs);
+      return;
+    }
+
+    // Если человек уже уходит к выходу — его всё равно можно бить и сбить с ног!
+    if (this.state === 'leave') {
+      this.state = 'fight';
+      this.target = attacker;
+      this.setMood('pain');
+    }
+
     if (this.state === 'knocked') {
       this.knockedTimer = Math.min(8.0, this.knockedTimer + 1.8);
       this.neckVel.x = (Math.random() - 0.5) * 16;
       this.neckVel.y = (Math.random() - 0.5) * 16;
       this.mouthTimer = 0.7;
-      this.bruises.push({ x: 85 + Math.random() * 86, y: 90 + Math.random() * 75, r: 18 });
+      this.bruises.push({ x: 180 + Math.random() * 150, y: 180 + Math.random() * 140, r: 28 });
       this.noseBleedLevel = Math.min(1.0, this.noseBleedLevel + 0.25);
-      this.redrawInjuries();
+      this.setMood('pain');
       this.say('Ай, хорош, я уже лежу!!', true, 2.0);
       return;
     }
@@ -365,16 +563,20 @@ export class ClubNPC {
     this.hp -= damage;
     this.isAlly = false;
     this.mouthTimer = 0.75;
+    this.setMood('angry');
 
-    // Мужчины в клубе заступаются за девушек!
-    if (this.gender === 'female' && attacker === 'player' && Array.isArray(allNpcs)) {
-      for (const guy of allNpcs) {
-        if (guy !== this && guy.gender === 'male' && !guy.leftClub && guy.state !== 'knocked' && guy.state !== 'leave') {
-          if (guy.root.position.distanceTo(this.root.position) < 6.8) {
-            guy.isAlly = false;
-            guy.state = 'fight';
-            guy.target = 'player';
-            guy.say('Эй, ты чё девушку бьёшь?!');
+    // Вся компания / парень заступаются за своего!
+    if (attacker === 'player' && Array.isArray(allNpcs)) {
+      for (const friend of allNpcs) {
+        if (friend !== this && !friend.leftClub && friend.state !== 'knocked') {
+          const sameGang = this.groupId && friend.groupId === this.groupId;
+          const defendGirl = this.gender === 'female' && friend.gender === 'male' && friend.root.position.distanceTo(this.root.position) < 6.5;
+          if (sameGang || defendGirl) {
+            friend.isAlly = false;
+            friend.state = 'fight';
+            friend.target = 'player';
+            friend.setMood('angry');
+            friend.say(this.gender === 'female' ? 'Эй, девушку не трогай!' : 'Наших бьют! Впрягаемся!');
           }
         }
       }
@@ -382,9 +584,8 @@ export class ClubNPC {
 
     const force = Math.min(2.4, damage / 15);
     if (isHeadshot) {
-      if (punchType === 'uppercut') {
-        this.neckVel.x = -18 * force;
-      } else if (punchType === 'hook' || isSlap) {
+      if (punchType === 'uppercut') this.neckVel.x = -18 * force;
+      else if (punchType === 'hook' || isSlap) {
         this.neckVel.y = (Math.random() < 0.5 ? 1 : -1) * 20 * force;
         this.neckVel.z = 10 * force;
       } else {
@@ -392,16 +593,14 @@ export class ClubNPC {
         this.neckVel.y = (Math.random() - 0.5) * 9 * force;
       }
 
-      this.bruises.push({
-        x: 88 + Math.random() * 80,
-        y: 92 + Math.random() * 72,
-        r: isSlap ? 24 : (14 + Math.min(20, damage * 0.5))
-      });
+      const fx = hitLocalPoint ? THREE.MathUtils.clamp(256 + hitLocalPoint.x * 750, 120, 392) : (210 + Math.random() * 90);
+      const fy = hitLocalPoint ? THREE.MathUtils.clamp(260 - hitLocalPoint.y * 750, 140, 390) : (200 + Math.random() * 90);
+      this.bruises.push({ x: fx, y: fy, r: isSlap ? 46 : (24 + Math.min(36, damage * 0.9)) });
 
       if (punchType === 'uppercut' || punchType === 'jab' || damage > 20) {
         this.noseBleedLevel = Math.min(1.0, this.noseBleedLevel + 0.35 + damage * 0.015);
       }
-      this.redrawInjuries();
+      this.redrawFace();
     } else {
       this.spineVel.x = 15 * force;
       if (damage >= 18) this.painFoldTimer = 1.35;
@@ -424,11 +623,10 @@ export class ClubNPC {
     this.state = 'fight';
     this.target = attacker;
     if (this.gender === 'female') {
-      this.say('Ай! Ребята, помогите!', true);
+      this.setMood('scared');
+      this.say('Ай! Помогите!', true);
     } else {
-      const phrases = isSlap
-        ? ['Ты кому леща дал?!', 'За леща ответишь!']
-        : (this.painFoldTimer > 0 ? ['Ух... дыхалку сбил...'] : ['Ай, нос разбил!', 'Держись, щас прилетит!']);
+      const phrases = isSlap ? ['Ты кому леща дал?!', 'За леща ответишь!'] : ['Ай, нос разбил!', 'Держись, щас прилетит!'];
       this.say(phrases.at(Math.floor(Math.random() * phrases.length)), true);
     }
   }
@@ -438,20 +636,21 @@ export class ClubNPC {
     this.isBlocking = false;
     this.painFoldTimer = 0;
     this.knockedTimer = hardImpact ? 5.5 : 4.0;
-    this.root.position.y = 0.22;
+    this.pelvis.position.y = 0.24;
     this.root.rotation.x = -Math.PI / 2;
-
-    if (this.bLUpLeg) this.bLUpLeg.rotation.x = -0.7;
-    if (this.bLLeg) this.bLLeg.rotation.x = 1.1;
-    if (this.bRUpLeg) this.bRUpLeg.rotation.x = -0.35;
-    if (this.bRLeg) this.bRLeg.rotation.x = 0.75;
+    this.leftLeg.hip.rotation.x = 0.65;
+    this.leftLeg.knee.rotation.x = 1.1;
+    this.rightLeg.hip.rotation.x = 0.35;
+    this.rightLeg.knee.rotation.x = 0.7;
+    this.spine.rotation.x = 0.25;
+    this.setMood('pain');
 
     if (hardImpact) {
-      this.bruises.push({ x: 128, y: 80, r: 22 });
+      this.bruises.push({ x: 256, y: 150, r: 42 });
       this.noseBleedLevel = Math.min(1.0, this.noseBleedLevel + 0.35);
-      this.redrawInjuries();
+      this.redrawFace();
     }
-    this.say('Всё, я в ауте... не добивай...', true, 3.0);
+    this.say('Всё, я в ауте...', true, 3.0);
   }
 
   recruitToGang() {
@@ -463,6 +662,7 @@ export class ClubNPC {
     this.isAlly = true;
     this.allyTimer = 45;
     this.state = 'ally';
+    this.setMood('happy');
     this.say('Базару нет, прикрою спину!');
     return true;
   }
@@ -477,7 +677,7 @@ export class ClubNPC {
       if (this.bubbleHideTimer <= 0) this.bubbleSprite.visible = false;
     }
 
-    // Моргание веками и движение рта
+    // Моргание и открывание рта
     if (this.state === 'knocked') {
       this.blinkAmount = 0.85;
     } else {
@@ -486,7 +686,7 @@ export class ClubNPC {
         this.blinkAmount = 1.0;
         if (this.blinkTimer <= -0.14) {
           this.blinkAmount = 0;
-          this.blinkTimer = 2.0 + Math.random() * 3.5;
+          this.blinkTimer = 1.8 + Math.random() * 3.2;
         }
       }
     }
@@ -496,21 +696,17 @@ export class ClubNPC {
 
     if (this.mouthTimer > 0) {
       this.mouthTimer -= dt;
-      this.mouthOpen = 0.35 + Math.abs(Math.sin(this.animPhase * 2.2)) * 0.55;
+      this.mouthOpen = 0.25 + Math.abs(Math.sin(this.animPhase * 2.2)) * 0.28;
     } else {
-      this.mouthOpen = THREE.MathUtils.lerp(this.mouthOpen, 0.18, 10 * dt);
+      this.mouthOpen *= 0.8;
     }
-    if (this.mouthMesh) {
-      this.mouthMesh.scale.y = this.mouthOpen;
-    }
+    this.jawGroup.rotation.x = this.mouthOpen;
 
-    // Пружинная физика костей шеи и позвоночника
+    // Пружинная физика шеи и позвоночника
     this.neckVel.addScaledVector(this.neckRot, -65 * dt);
     this.neckVel.multiplyScalar(0.8);
     this.neckRot.addScaledVector(this.neckVel, dt);
-    if (this.bNeck) {
-      this.bNeck.rotation.set(this.neckRot.x, this.neckRot.y, this.neckRot.z);
-    }
+    this.neckGroup.rotation.set(this.neckRot.x, this.neckRot.y, this.neckRot.z);
 
     if (this.painFoldTimer > 0) {
       this.painFoldTimer -= dt;
@@ -520,8 +716,15 @@ export class ClubNPC {
       this.spineVel.multiplyScalar(0.8);
       this.spineRot.addScaledVector(this.spineVel, dt);
     }
-    if (this.bSpine) {
-      this.bSpine.rotation.x = this.spineRot.x;
+    this.spine.rotation.x = this.spineRot.x;
+
+    // Если игрок держит этого человека за голову — он тащится за рукой игрока!
+    if (this.grabbedByHand) {
+      const hp = new THREE.Vector3();
+      this.grabbedByHand.ctrl.getWorldPosition(hp);
+      this.root.position.set(hp.x, Math.max(0, hp.y - 1.55), hp.z);
+      this.spineRot.x = 0.55;
+      return;
     }
 
     this.root.position.addScaledVector(this.velocity, dt);
@@ -529,17 +732,16 @@ export class ClubNPC {
     this.root.position.x = THREE.MathUtils.clamp(this.root.position.x, this.bounds.minX, this.bounds.maxX);
     this.root.position.z = THREE.MathUtils.clamp(this.root.position.z, this.bounds.minZ, this.bounds.maxZ);
 
-    // Нокдаун -> подъём -> уход через дверь клуба
     if (this.state === 'knocked') {
       this.knockedTimer -= dt;
       if (this.knockedTimer <= 0) {
         this.state = 'leave';
         this.root.rotation.x = 0;
-        this.root.position.y = 0;
-        if (this.bLUpLeg) this.bLUpLeg.rotation.x = 0;
-        if (this.bLLeg) this.bLLeg.rotation.x = 0;
-        if (this.bRUpLeg) this.bRUpLeg.rotation.x = 0;
-        if (this.bRLeg) this.bRLeg.rotation.x = 0;
+        this.pelvis.position.y = 0.95;
+        this.leftLeg.hip.rotation.x = 0;
+        this.leftLeg.knee.rotation.x = 0;
+        this.rightLeg.hip.rotation.x = 0;
+        this.rightLeg.knee.rotation.x = 0;
         this.say('Ну нафиг, я валю отсюда...', true, 3.5);
       }
       return;
@@ -557,63 +759,79 @@ export class ClubNPC {
       this.root.position.addScaledVector(toDoor, 1.35 * dt);
       this.root.lookAt(exitDoor.x, 0, exitDoor.z);
       const limp = Math.sin(this.animPhase * 0.7);
-      if (this.bLUpLeg) this.bLUpLeg.rotation.x = limp * 0.35;
-      if (this.bRUpLeg) this.bRUpLeg.rotation.x = -limp * 0.2;
-      if (this.bRArm) this.bRArm.rotation.set(0.4, 0, -1.1);
-      if (this.bRForeArm) this.bRForeArm.rotation.z = -1.6;
+      this.pelvis.position.y = 0.91 + Math.abs(limp) * 0.04;
+      this.leftLeg.hip.rotation.x = limp * 0.35;
+      this.rightLeg.hip.rotation.x = -limp * 0.2;
       return;
     }
 
     if (this.isAlly) {
       this.allyTimer -= dt;
-      if (this.allyTimer <= 0) {
-        this.isAlly = false;
-        this.state = 'wander';
-      }
+      if (this.allyTimer <= 0) { this.isAlly = false; this.state = 'wander'; }
       const enemy = allNpcs.find((n) => n !== this && !n.leftClub && n.state === 'fight' && n.target === 'player');
-      if (enemy) {
-        this.state = 'fight';
-        this.target = enemy;
-      } else {
+      if (enemy) { this.state = 'fight'; this.target = enemy; }
+      else {
         const dir = new THREE.Vector3().subVectors(playerPos, this.root.position).setY(0);
         if (dir.length() > 1.65) {
           dir.normalize();
           this.root.position.addScaledVector(dir, this.baseSpeed * 0.9 * dt);
           this.root.lookAt(playerPos.x, 0, playerPos.z);
-          this.animateSkeletonWalk();
-        } else {
-          this.animateSkeletonGuard();
-        }
+          this.animateWalk();
+        } else { this.animateBoxerGuard(); }
         return;
       }
     }
 
+    // Отдых в клубе: 4 разных танца, питьё коктейлей у бара или общение в компании
     if (this.state === 'wander') {
       const brawl = allNpcs.find((n) => n !== this && !n.leftClub && n.state === 'fight' && n.root.position.distanceTo(this.root.position) < 4.5);
       if (brawl && this.gender === 'male' && Math.random() < (this.chaosMode === 'high' ? 0.012 : 0.004)) {
         this.state = 'fight';
         this.target = Math.random() < 0.65 ? 'player' : brawl;
+        this.setMood('angry');
         this.say(this.target === 'player' ? 'Эй, наших не трогай!' : 'Замес! Я в деле!');
         return;
       }
 
-      const toSpot = new THREE.Vector3().subVectors(this.wanderTarget, this.root.position).setY(0);
-      if (toSpot.length() > 0.6) {
+            const toSpot = new THREE.Vector3().subVectors(this.wanderTarget, this.root.position).setY(0);
+      if (toSpot.length() > 0.65) {
         toSpot.normalize();
         this.root.position.addScaledVector(toSpot, 1.15 * dt);
         this.root.lookAt(this.wanderTarget.x, 0, this.wanderTarget.z);
-        this.animateSkeletonWalk(0.65);
+        const s = Math.sin(this.animPhase * 0.6);
+        this.leftLeg.hip.rotation.x = s * 0.35;
+        this.rightLeg.hip.rotation.x = -s * 0.35;
       } else {
-        if (this.bLUpLeg) this.bLUpLeg.rotation.x *= 0.85;
-        if (this.bRUpLeg) this.bRUpLeg.rotation.x *= 0.85;
-        if (this.bSpine) this.bSpine.rotation.z = Math.sin(this.animPhase) * 0.08;
-        if (this.bLArm) this.bLArm.rotation.set(0.3, 0, 0.85 + Math.sin(this.animPhase * 2) * 0.2);
-        if (this.bRArm) this.bRArm.rotation.set(0.3, 0, -0.85 - Math.sin(this.animPhase * 2) * 0.2);
+        this.leftLeg.hip.rotation.x *= 0.85;
+        this.rightLeg.hip.rotation.x *= 0.85;
+
+        if (this.activity === 'drink') {
+          // Стоит у бара и подносит коктейль ко рту
+          this.root.lookAt(this.root.position.x, 0, -11);
+          this.sipTimer -= dt;
+          if (this.sipTimer < 1.2) {
+            this.rightArm.shoulder.rotation.x = -1.6;
+            this.rightArm.elbow.rotation.x = -2.1;
+            if (this.sipTimer <= 0) this.sipTimer = 4 + Math.random() * 4;
+          } else {
+            this.rightArm.shoulder.rotation.x = -0.4;
+            this.rightArm.elbow.rotation.x = -1.1;
+          }
+        } else if (this.activity === 'chat' && this.partner && !this.partner.leftClub) {
+          // Разговаривает с партнёром из своей компании и жестикулирует
+          this.root.lookAt(this.partner.root.position.x, 0, this.partner.root.position.z);
+          this.leftArm.shoulder.rotation.x = -0.5 + Math.sin(this.animPhase * 1.5) * 0.25;
+          this.leftArm.elbow.rotation.x = -1.3;
+          if (Math.random() < 0.004) this.mouthTimer = 0.7;
+        } else {
+          // 4 разных стиля танцев
+          this.animateDistinctDance();
+        }
 
         this.wanderWait -= dt;
-        if (this.wanderWait <= 0) {
-          this.wanderTarget = this.pickRandomClubSpot();
-          this.wanderWait = 4 + Math.random() * 5;
+        if (this.wanderWait <= 0 && !this.groupId) {
+          this.wanderTarget = this.pickActivitySpot();
+          this.wanderWait = 5 + Math.random() * 6;
         }
       }
       return;
@@ -640,9 +858,9 @@ export class ClubNPC {
         this.dodgeTimer -= dt;
         const side = new THREE.Vector3(-toTarget.z * this.dodgeDir, 0, toTarget.x * this.dodgeDir);
         this.root.position.addScaledVector(side, 2.2 * dt);
-        if (this.bSpine) this.bSpine.rotation.z = 0.22 * this.dodgeDir;
+        this.spine.rotation.z = 0.24 * this.dodgeDir;
       } else {
-        if (this.bSpine) this.bSpine.rotation.z *= 0.85;
+        this.spine.rotation.z *= 0.85;
         if (Math.random() < 0.016 * this.skill) {
           this.dodgeTimer = 0.45;
           this.dodgeDir = Math.random() < 0.5 ? 1 : -1;
@@ -651,9 +869,9 @@ export class ClubNPC {
 
       if (dist > 1.08) {
         this.root.position.addScaledVector(toTarget, this.baseSpeed * dt);
-        this.animateSkeletonWalk(1.0);
+        this.animateWalk();
       } else {
-        this.animateSkeletonGuard();
+        this.animateBoxerGuard();
         this.attackCooldown -= dt;
         if (this.attackCooldown <= 0 && !this.isBlocking) {
           this.attackCooldown = 1.0 + Math.random() * 0.85;
@@ -663,21 +881,58 @@ export class ClubNPC {
     }
   }
 
+  animateDistinctDance() {
+    const t = this.animPhase;
+    if (this.danceStyle === 0) {
+      this.pelvis.position.y = 0.93 + Math.abs(Math.sin(t * 2)) * 0.05;
+      this.leftArm.shoulder.rotation.set(-2.6 + Math.sin(t * 2) * 0.3, 0, 0.3);
+      this.rightArm.shoulder.rotation.set(-2.6 - Math.sin(t * 2) * 0.3, 0, -0.3);
+    } else if (this.danceStyle === 1) {
+      this.spine.rotation.z = Math.sin(t) * 0.16;
+      this.spine.rotation.y = Math.cos(t * 0.5) * 0.25;
+      this.leftArm.shoulder.rotation.x = -0.8;
+      this.leftArm.elbow.rotation.x = -1.5;
+      this.rightArm.shoulder.rotation.x = -0.8;
+      this.rightArm.elbow.rotation.x = -1.5;
+    } else if (this.danceStyle === 2) {
+      this.neckRot.x = Math.sin(t * 2) * 0.22;
+      this.leftArm.shoulder.rotation.x = -1.1 + Math.sin(t * 2) * 0.5;
+      this.rightArm.shoulder.rotation.x = -1.1 - Math.sin(t * 2) * 0.5;
+    } else {
+      this.leftLeg.hip.rotation.x = Math.sin(t) * 0.2;
+      this.rightLeg.hip.rotation.x = -Math.sin(t) * 0.2;
+      this.spine.rotation.z = Math.sin(t) * 0.08;
+    }
+  }
+
   executeBoxerCombo(onHitPlayer, dir, allNpcs) {
     const roll = Math.random();
     const punchType = roll < 0.32 ? 'jab' : (roll < 0.62 ? 'cross' : (roll < 0.84 ? 'hook' : 'uppercut'));
 
-    if (punchType === 'jab' && this.bLArm && this.bLForeArm) {
-      this.bLArm.rotation.set(1.25, 0, 0.25);
-      this.bLForeArm.rotation.z = 0.15;
-    } else if (this.bRArm && this.bRForeArm) {
-      this.bRArm.rotation.set(1.3, 0, -0.25);
-      this.bRForeArm.rotation.z = -0.15;
-      if (this.bSpine) this.bSpine.rotation.y = -0.35;
+    if (punchType === 'jab') {
+      this.leftArm.shoulder.rotation.x = -1.55;
+      this.leftArm.elbow.rotation.x = -0.15;
+    } else if (punchType === 'cross') {
+      this.rightArm.shoulder.rotation.x = -1.65;
+      this.rightArm.elbow.rotation.x = -0.15;
+      this.spine.rotation.y = -0.35;
+    } else if (punchType === 'hook') {
+      this.rightArm.shoulder.rotation.set(-1.35, 0.4, -0.75);
+      this.rightArm.elbow.rotation.x = -1.25;
+      this.spine.rotation.y = -0.5;
+    } else {
+      this.rightArm.shoulder.rotation.x = -1.85;
+      this.rightArm.elbow.rotation.x = -1.45;
+      this.pelvis.position.y = 0.88;
     }
 
     setTimeout(() => {
-      if (this.bSpine) this.bSpine.rotation.y = 0;
+      if (this.spine) {
+        this.spine.rotation.y = 0;
+        this.pelvis.position.y = 0.95;
+        this.rightArm.shoulder.rotation.set(-0.7, 0, 0);
+        this.leftArm.shoulder.rotation.set(-0.85, 0, 0);
+      }
     }, 240);
 
     const baseDmg = punchType === 'uppercut' ? 18 : (punchType === 'hook' ? 15 : 11);
@@ -687,39 +942,29 @@ export class ClubNPC {
     if (this.target === 'player') {
       onHitPlayer(dmg, punchType, dir);
     } else if (this.target && !this.target.leftClub) {
-      this.target.takeHit({
-        damage: dmg,
-        isHeadshot: true,
-        isSlap: false,
-        punchType,
-        attacker: this,
-        hitDirection: dir,
-        allNpcs
-      });
+      this.target.takeHit({ damage: dmg, isHeadshot: true, isSlap: false, punchType, attacker: this, hitDirection: dir, allNpcs });
     }
   }
 
-  animateSkeletonWalk(speedMult = 1.0) {
-    const s = Math.sin(this.animPhase * speedMult);
-    if (this.bLUpLeg) this.bLUpLeg.rotation.x = s * 0.48;
-    if (this.bLLeg) this.bLLeg.rotation.x = Math.max(0, -s * 0.55);
-    if (this.bRUpLeg) this.bRUpLeg.rotation.x = -s * 0.48;
-    if (this.bRLeg) this.bRLeg.rotation.x = Math.max(0, s * 0.55);
-    this.animateSkeletonGuard();
+  animateWalk() {
+    const s = Math.sin(this.animPhase);
+    this.leftLeg.hip.rotation.x = s * 0.5;
+    this.rightLeg.hip.rotation.x = -s * 0.5;
+    this.animateBoxerGuard();
   }
 
-  animateSkeletonGuard() {
-    const bob = Math.sin(this.animPhase * 1.4) * 0.06;
+  animateBoxerGuard() {
+    const bob = Math.sin(this.animPhase * 1.4) * 0.05;
     if (this.isBlocking) {
-      if (this.bLArm) this.bLArm.rotation.set(1.1, 0.2, 0.55);
-      if (this.bLForeArm) this.bLForeArm.rotation.z = 1.9;
-      if (this.bRArm) this.bRArm.rotation.set(1.1, -0.2, -0.55);
-      if (this.bRForeArm) this.bRForeArm.rotation.z = -1.9;
+      this.leftArm.shoulder.rotation.set(-1.35, -0.25, 0.2);
+      this.leftArm.elbow.rotation.x = -2.15;
+      this.rightArm.shoulder.rotation.set(-1.35, 0.25, -0.2);
+      this.rightArm.elbow.rotation.x = -2.15;
     } else {
-      if (this.bLArm) this.bLArm.rotation.set(0.65 + bob, 0.1, 0.75);
-      if (this.bLForeArm) this.bLForeArm.rotation.z = 1.65;
-      if (this.bRArm) this.bRArm.rotation.set(0.6 - bob, -0.1, -0.75);
-      if (this.bRForeArm) this.bRForeArm.rotation.z = -1.65;
+      this.leftArm.shoulder.rotation.set(-0.85 + bob, -0.15, 0.1);
+      this.leftArm.elbow.rotation.x = -1.85;
+      this.rightArm.shoulder.rotation.set(-0.75 - bob, 0.15, -0.1);
+      this.rightArm.elbow.rotation.x = -1.95;
     }
   }
 }
